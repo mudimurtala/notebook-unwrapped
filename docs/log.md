@@ -2,6 +2,10 @@
 
 Newest first. Each entry: date (Lagos time), what changed, why.
 
+## 2026-12-10, money fields required
+
+- Check read after ADR 0009: 0.53 credits (923 output tokens, as estimated) but every amount was missing on the 22-line page. Cause: `price` and `amount` were optional in the wire schema. Now both are required with null allowed, renamed `amt` to `amount`, and the prompt says every line must carry them. ADR 0009 amended, 2 new tests (25 in total).
+
 ## 2026-12-10, Flash Lite results and compact output
 
 - Flash Lite with minimal thinking was as accurate as Flash on the re-test. Daily Sales: 5 lines, ₦28,900, total matches, 0.46 credits. Numbered list (22 lines): all correct, ₦72,350, 1.09 credits. Hausa voice note: correct, 0.17 credits.

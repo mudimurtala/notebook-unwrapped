@@ -25,8 +25,10 @@ export const WireLineSchema = z.object({
   item: z.string().describe('Item as meant, no line number.'),
   qty: z.number().optional().describe('Omit if not written. Never the line number.'),
   unit: z.string().optional().describe('Omit if none.'),
-  price: z.number().optional().describe('Unit price in naira. Omit if not written.'),
-  amt: z.number().optional().describe('Line amount in naira as written. Omit if not written.'),
+  // Money is REQUIRED (null when not written). An optional money field let the model skip every amount on a
+  // 22-line page during testing, so these two are never optional.
+  price: z.number().nullable().describe('Unit price in naira, or null if not written.'),
+  amount: z.number().nullable().describe('Line amount in naira as written, or null if not written.'),
   kind: z.enum(LINE_KINDS),
   struck: z.literal(true).optional().describe('Only when the whole line is crossed out.'),
   unsure: z.literal(true).optional().describe('Only when part of the line is hard to read or ambiguous.'),
@@ -91,8 +93,8 @@ export function fromWire(wire: WirePage): PageReading {
       item: l.item,
       qty: l.qty ?? null,
       unit: l.unit ?? null,
-      unitPriceNaira: l.price ?? null,
-      amountNaira: l.amt ?? null,
+      unitPriceNaira: l.price,
+      amountNaira: l.amount,
       date: null,
       kind: l.kind,
       crossedOut: l.struck === true,
