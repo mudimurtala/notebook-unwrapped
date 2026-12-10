@@ -1,0 +1,70 @@
+/* Notebook Unwrapped design tokens. Mirrors the design system: https://claude.ai/artifact/ShKjfxBWG4fKSq5DPo58Mt */
+:root, [data-theme="day"] {
+  --paper: #f8f9f4;
+  --paper-raised: #ffffff;
+  --rule: #b9cdeb;
+  --margin: #d94a4f;
+  --ink: #1e3a9e;
+  --on-ink: #ffffff;
+  --text: #1c1f26;
+  --text-muted: #5a6070;
+  --line: #7d8597;
+  --cover: #0b6b4f;
+  --on-cover: #ffffff;
+  --gold: #f2b40c;
+  --on-gold: #1c1f26;
+  --pencil: #8a5a00;
+  --confirmed: var(--cover);
+  --danger: #b3261e;
+  --scrim: rgba(28,31,38,0.48);
+  --shadow-page: 0 1px 0 #dfe3d6, 0 10px 24px -14px rgba(30,58,158,0.35);
+  --shadow-sheet: 0 -8px 32px -12px rgba(28,31,38,0.28);
+}
+[data-theme="night"] {
+  --paper: #0f1630;
+  --paper-raised: #18213f;
+  --rule: #2b3a66;
+  --margin: #e06a6e;
+  --ink: #8fa8ff;
+  --on-ink: #0f1630;
+  --text: #eef0f6;
+  --text-muted: #a5adc4;
+  --line: #66739c;
+  --cover: #3fb68b;
+  --on-cover: #0f1630;
+  --gold: #f5c042;
+  --on-gold: #0f1630;
+  --pencil: #f5c042;
+  --confirmed: var(--cover);
+  --danger: #ff8a80;
+  --scrim: rgba(5,8,20,0.64);
+  --shadow-page: 0 1px 0 #0a1024, 0 12px 28px -14px rgba(0,0,0,0.6);
+  --shadow-sheet: 0 -8px 32px -12px rgba(0,0,0,0.7);
+}
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --rule-pitch: 28px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --margin-x: 40px;
+  --column-max: 480px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-sheet: 20px;
+  --radius-pill: 999px;
+  --font-sans: "Schibsted Grotesk", system-ui, sans-serif;
+  --font-hand: "Kalam", "Segoe Print", cursive;
+}
+.title-1 { font-family: var(--font-sans); font-size: 28px; line-height: 32px; font-weight: 700; letter-spacing: -0.01em; }
+.title-2 { font-family: var(--font-sans); font-size: 22px; line-height: 28px; font-weight: 600; }
+.body { font-family: var(--font-sans); font-size: 16px; line-height: 28px; font-weight: 400; }
+.body-strong { font-family: var(--font-sans); font-size: 16px; line-height: 28px; font-weight: 600; }
+.small { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 400; }
+.caption { font-family: var(--font-sans); font-size: 13px; line-height: 18px; font-weight: 500; }
+.ink-hero { font-family: var(--font-hand); font-size: 56px; line-height: 60px; font-weight: 700; }
+.ink-entry { font-family: var(--font-hand); font-size: 20px; line-height: 28px; font-weight: 400; }
+.ink-note { font-family: var(--font-hand); font-size: 17px; line-height: 28px; font-weight: 400; }

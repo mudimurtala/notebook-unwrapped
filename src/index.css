@@ -1,0 +1,28 @@
+@import "tailwindcss";
+@import "./styles/tokens.css";
+@import "./styles/components.css";
+
+/* Map design tokens to Tailwind utilities, e.g. bg-paper, text-ink, rounded-md */
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-raised: var(--paper-raised);
+  --color-rule: var(--rule);
+  --color-margin: var(--margin);
+  --color-ink: var(--ink);
+  --color-on-ink: var(--on-ink);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-line: var(--line);
+  --color-cover: var(--cover);
+  --color-on-cover: var(--on-cover);
+  --color-gold: var(--gold);
+  --color-on-gold: var(--on-gold);
+  --color-pencil: var(--pencil);
+  --color-confirmed: var(--confirmed);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-sans);
+  --font-hand: var(--font-hand);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-sheet: var(--radius-sheet);
+}
