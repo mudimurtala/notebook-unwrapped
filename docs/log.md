@@ -2,6 +2,17 @@
 
 Newest first. Each entry: date (Lagos time), what changed, why.
 
+## 2026-12-10, reading lab
+
+- Studied 14 real notebook photos (sales lists, expenditure pages, stock sheets, price lists, a shopping list with a circled total, an accounting exercise, a US grocery list, a 1926 ledger). What they taught us, now built into `src/core/extract/prompt.ts`:
+  - Naira is written as #, N, ₦ or =N=; old pages carry kobo after a dot or dash (#107.50).
+  - Circled or numbered markers are line numbers, not quantities. Quantities often sit inside the item (Rice (1bag), Indomitable 3, Biscuit 1dozen).
+  - Pages can be sales, expenses, stock counts, price lists or shopping lists, and some are not ledgers at all, so the model classifies each page and its currency.
+  - Totals, day close and circled totals must not be counted as items; they become a check against our own sum.
+  - Writers make arithmetic slips (2 x 5,300 written as 10,000) and write two prices on one line; those lines are marked unsure for the trader to check.
+- `src/core/extract/`: zod schema (also sent to Gemini as a JSON schema), the prompt, and `checkReading`, which converts to kobo, recomputes amounts, flags mismatches and compares with the written total. 6 new tests (13 in total).
+- `POST /api/lab/read` (returns 404 in production) and a `/lab` page: snap or upload a photo, record a voice note, or upload one (WhatsApp .opus works). Photos are resized to 1600px JPEG and audio converted to 16 kHz mono WAV in the browser before upload.
+
 ## 2026-12-10, production deploy 1
 
 - GitHub linked to Netlify. Production deploy 1 (15 credits, balance 214): database provisioned, `init_schema` applied, `/api/health` live with `"database":"ok"` and `"aiGatewayConfigured":true`.
@@ -28,6 +39,6 @@ Newest first. Each entry: date (Lagos time), what changed, why.
 - [x] Netlify CLI 26+, link the project, `netlify database init`, Drizzle schema and first migration
 - [x] Connect GitHub, set deploy previews on and branch deploys off, production deploy 1 to provision the database and activate AI Gateway
 - [ ] Consider moving Drizzle to the 1.0 release candidate after the hackathon
-- [ ] AI test: 3 notebook photos and 2 voice notes through Gemini Flash; record accuracy and credit cost
+- [ ] AI test in `/lab` on the deploy preview: the sample photos and 2 voice notes, Flash and Flash Lite; record accuracy, time, tokens and credit cost
 - [ ] Confirm the `/*` SPA redirect does not shadow `/api/*` function paths
 - [ ] Collect sample notebook pages with permission
