@@ -44,7 +44,7 @@ docs/            architecture, design system, decisions, log
 ## Rules
 
 - Numbers come from SQL, words come from AI. Never let a model produce a total, count or ranking.
-- Every function input and every AI output is checked with zod before use.
+- Every function input and every AI output is checked with zod before use. The model writes the compact wire shape; convert with `fromWire()` (ADR 0009).
 - Money is stored in kobo as integers. Never floats.
 - Ask your notebook uses fixed query tools. Never run SQL written by a model.
 - Photos and audio are never stored. Only confirmed text lines are kept.

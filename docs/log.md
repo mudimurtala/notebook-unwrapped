@@ -2,6 +2,41 @@
 
 Newest first. Each entry: date (Lagos time), what changed, why.
 
+## 2026-12-10, money fields required
+
+- Check read after ADR 0009: 0.53 credits (923 output tokens, as estimated) but every amount was missing on the 22-line page. Cause: `price` and `amount` were optional in the wire schema. Now both are required with null allowed, renamed `amt` to `amount`, and the prompt says every line must carry them. ADR 0009 amended, 2 new tests (25 in total).
+
+## 2026-12-10, Flash Lite results and compact output
+
+- Flash Lite with minimal thinking was as accurate as Flash on the re-test. Daily Sales: 5 lines, ₦28,900, total matches, 0.46 credits. Numbered list (22 lines): all correct, ₦72,350, 1.09 credits. Hausa voice note: correct, 0.17 credits.
+- Shopping list: 21 lines read, sum ₦133,500 against written totals 124,500 and 134,000. The gap is exactly ₦9,000: Garri was read as 19,000 instead of 10,000. Our own total check flagged it as "Total matches: no", which is exactly why numbers are verified in code (ADR 0003).
+- Long pages still cost about 1 credit because output tokens dominate. Added a compact wire format for model output (ADR 0009): about 57% smaller, estimated 0.5 credits for a 22-line page.
+- Stopped flagging half portions where the price written is already for the half ("1/2  250  250").
+- Team balance 163.1 (hackathon spend about 66). Broad lab testing stops here; real reads are now test fixtures in `src/core/extract/schema.test.ts`. 23 tests.
+
+## 2026-12-10, lab results and going lean
+
+- Lab results on the preview: every photo read correctly with Flash; Flash Lite was faster. Pidgin voice note read perfectly. A Hausa WhatsApp voice note ("Yau na sayar da maggi kwali daya akan dubu tara da dari biyar") became Maggi x1 carton, ₦9,500, correct.
+- Bug: the shopping list has two written totals (circled 124,500 and "spent 134,000"), and the schema allowed one, so results varied. Now `writtenTotalsNaira` is a list and the check passes when our sum matches any of them.
+- Cost: AI testing used about 44 credits. One Flash call is about 1.8 credits. Switched the default to Flash Lite with minimal thinking, halved the prompt, and added a per-call credit estimate shown in the lab. ADR 0007 amended. Team balance 168.5; Mudi chose to stay on the free plan.
+
+## 2026-12-10, reading lab
+
+- Studied 14 real notebook photos (sales lists, expenditure pages, stock sheets, price lists, a shopping list with a circled total, an accounting exercise, a US grocery list, a 1926 ledger). What they taught us, now built into `src/core/extract/prompt.ts`:
+  - Naira is written as #, N, ₦ or =N=; old pages carry kobo after a dot or dash (#107.50).
+  - Circled or numbered markers are line numbers, not quantities. Quantities often sit inside the item (Rice (1bag), Indomitable 3, Biscuit 1dozen).
+  - Pages can be sales, expenses, stock counts, price lists or shopping lists, and some are not ledgers at all, so the model classifies each page and its currency.
+  - Totals, day close and circled totals must not be counted as items; they become a check against our own sum.
+  - Writers make arithmetic slips (2 x 5,300 written as 10,000) and write two prices on one line; those lines are marked unsure for the trader to check.
+- `src/core/extract/`: zod schema (also sent to Gemini as a JSON schema), the prompt, and `checkReading`, which converts to kobo, recomputes amounts, flags mismatches and compares with the written total. 6 new tests (13 in total).
+- `POST /api/lab/read` (returns 404 in production) and a `/lab` page: snap or upload a photo, record a voice note, or upload one (WhatsApp .opus works). Photos are resized to 1600px JPEG and audio converted to 16 kHz mono WAV in the browser before upload.
+
+## 2026-12-10, production deploy 1
+
+- GitHub linked to Netlify. Production deploy 1 (15 credits, balance 214): database provisioned, `init_schema` applied, `/api/health` live with `"database":"ok"` and `"aiGatewayConfigured":true`.
+- The first AI call failed: `gemini-flash-lite-latest` is in the Gateway list but Google returned 404 for the alias. Moved every model id into `src/core/ai-models.ts` with exact ids (`gemini-3.5-flash-lite` fast, `gemini-3.5-flash` main). The health check now takes `&model=` from an allow list so models can be compared on a free deploy preview instead of a 15 credit production deploy.
+- Branch deploys off, deploy previews on. AI features enabled for the team.
+
 ## 2026-12-10
 
 - Netlify project `notebook-unwrapped` created with the CLI (no deploy yet, 0 credits) and linked locally. Netlify CLI 27.25.0.
@@ -20,8 +55,11 @@ Newest first. Each entry: date (Lagos time), what changed, why.
 ## Open items
 
 - [x] Netlify CLI 26+, link the project, `netlify database init`, Drizzle schema and first migration
-- [ ] Connect GitHub, set deploy previews on and branch deploys off, production deploy 1 to provision the database and activate AI Gateway
+- [x] Connect GitHub, set deploy previews on and branch deploys off, production deploy 1 to provision the database and activate AI Gateway
 - [ ] Consider moving Drizzle to the 1.0 release candidate after the hackathon
-- [ ] AI test: 3 notebook photos and 2 voice notes through Gemini Flash; record accuracy and credit cost
+- [x] AI test in `/lab` on the deploy preview (photos, Pidgin and Hausa voice notes)
+- [x] Re-test on Flash Lite with minimal thinking (accurate; voice 0.17 credits, long pages about 1 credit before ADR 0009)
+- [ ] One check read of the 22-line page after ADR 0009 to confirm the lower cost
+- [ ] Daily cap on live AI calls in production (`ai_usage`) before the public reading flow ships
 - [ ] Confirm the `/*` SPA redirect does not shadow `/api/*` function paths
 - [ ] Collect sample notebook pages with permission

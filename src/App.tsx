@@ -1,4 +1,8 @@
+import LabPage from './features/lab/LabPage'
+
 export default function App() {
+  if (window.location.pathname.startsWith('/lab')) return <LabPage />
+
   return (
     <main className="mx-auto min-h-dvh max-w-[var(--column-max)] bg-paper">
       <header className="flex items-center justify-between px-4 pt-12 pb-6">

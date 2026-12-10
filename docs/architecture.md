@@ -27,10 +27,13 @@ Full plan with diagram: https://claude.ai/artifact/7irmpKWTAPeXW4fzh8MP1T
 
 | Job | Model |
 | --- | --- |
-| Read a photo into lines | Gemini Flash (vision, structured output) |
-| Voice note into lines | Gemini Flash audio, or Voxtral via OpenRouter after the day 0 test |
-| Write the story | Gemini Flash; Claude Haiku if Pidgin quality is weak |
-| Ask your notebook | Gemini Flash with tool calling |
+| Read a photo or voice note into lines | `gemini-3.5-flash-lite`, minimal thinking |
+| Re-read a page with many unsure lines | `gemini-3.5-flash` |
+| Write the story | `gemini-3.5-flash-lite` |
+| Ask your notebook | `gemini-3.5-flash-lite` with tool calling |
+| Health check | `gemini-3.1-flash-lite` |
+
+All ids and prices live in `src/core/ai-models.ts`. See ADR 0007 for measured costs.
 
 ## Cost controls
 
