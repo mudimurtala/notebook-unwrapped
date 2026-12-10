@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date (Lagos time), what changed, why.
 
+## 2026-12-10, lab results and going lean
+
+- Lab results on the preview: every photo read correctly with Flash; Flash Lite was faster. Pidgin voice note read perfectly. A Hausa WhatsApp voice note ("Yau na sayar da maggi kwali daya akan dubu tara da dari biyar") became Maggi x1 carton, ₦9,500, correct.
+- Bug: the shopping list has two written totals (circled 124,500 and "spent 134,000"), and the schema allowed one, so results varied. Now `writtenTotalsNaira` is a list and the check passes when our sum matches any of them.
+- Cost: AI testing used about 44 credits. One Flash call is about 1.8 credits. Switched the default to Flash Lite with minimal thinking, halved the prompt, and added a per-call credit estimate shown in the lab. ADR 0007 amended. Team balance 168.5; Mudi chose to stay on the free plan.
+
 ## 2026-12-10, reading lab
 
 - Studied 14 real notebook photos (sales lists, expenditure pages, stock sheets, price lists, a shopping list with a circled total, an accounting exercise, a US grocery list, a 1926 ledger). What they taught us, now built into `src/core/extract/prompt.ts`:
@@ -39,6 +45,8 @@ Newest first. Each entry: date (Lagos time), what changed, why.
 - [x] Netlify CLI 26+, link the project, `netlify database init`, Drizzle schema and first migration
 - [x] Connect GitHub, set deploy previews on and branch deploys off, production deploy 1 to provision the database and activate AI Gateway
 - [ ] Consider moving Drizzle to the 1.0 release candidate after the hackathon
-- [ ] AI test in `/lab` on the deploy preview: the sample photos and 2 voice notes, Flash and Flash Lite; record accuracy, time, tokens and credit cost
+- [x] AI test in `/lab` on the deploy preview (photos, Pidgin and Hausa voice notes)
+- [ ] Re-test 3 photos and 1 voice note on Flash Lite with minimal thinking; confirm accuracy and about 0.2 credits a read
+- [ ] Daily cap on live AI calls in production (`ai_usage`) before the public reading flow ships
 - [ ] Confirm the `/*` SPA redirect does not shadow `/api/*` function paths
 - [ ] Collect sample notebook pages with permission

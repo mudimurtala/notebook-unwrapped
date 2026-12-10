@@ -14,6 +14,8 @@ export type CheckedReading = {
   lines: CheckedLine[]
   salesKobo: number
   expensesKobo: number
+  writtenTotalsKobo: number[]
+  /** The written total that matches our sum, else the first one written, else null. */
   writtenTotalKobo: number | null
   totalMatches: boolean | null
   unsureCount: number
@@ -62,15 +64,20 @@ export function checkReading(reading: PageReading): CheckedReading {
 
   const salesKobo = sum('sale')
   const expensesKobo = sum('expense')
-  const writtenTotalKobo = nairaNumberToKobo(reading.writtenTotalNaira)
+  const writtenTotalsKobo = reading.writtenTotalsNaira
+    .map(nairaNumberToKobo)
+    .filter((k): k is number => k !== null)
   const pageSum = salesKobo > 0 ? salesKobo : expensesKobo
-  const totalMatches = writtenTotalKobo === null ? null : Math.abs(writtenTotalKobo - pageSum) <= 100
+  const matching = writtenTotalsKobo.find((t) => Math.abs(t - pageSum) <= 100)
+  const writtenTotalKobo = matching ?? writtenTotalsKobo[0] ?? null
+  const totalMatches = writtenTotalsKobo.length === 0 ? null : matching !== undefined
 
   return {
     reading,
     lines,
     salesKobo,
     expensesKobo,
+    writtenTotalsKobo,
     writtenTotalKobo,
     totalMatches,
     unsureCount: lines.filter((l) => l.confidence === 'unsure').length,

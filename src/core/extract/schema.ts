@@ -34,7 +34,7 @@ export const PageReadingSchema = z.object({
   pageDate: z.string().nullable().describe('YYYY-MM-DD if the page has one date for all lines, else null.'),
   transcript: z.string().nullable().describe('For voice notes only: what was said, in the original language.'),
   lines: z.array(ReadLineSchema),
-  writtenTotalNaira: z.number().nullable().describe('The total the writer wrote on the page, if any.'),
+  writtenTotalsNaira: z.array(z.number()).describe('Every total the writer wrote on the page, in order. Empty if none.'),
   summary: z.string().describe('One short sentence describing the page.'),
 })
 

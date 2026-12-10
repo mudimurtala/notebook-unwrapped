@@ -1,6 +1,6 @@
 import type { Config, Context } from '@netlify/functions'
-import { GoogleGenAI } from '@google/genai'
-import { AI_MODELS } from '../../src/core/ai-models'
+import { GoogleGenAI, ThinkingLevel, type GenerateContentConfig } from '@google/genai'
+import { AI_MODELS, estimateCredits } from '../../src/core/ai-models'
 import { checkReading } from '../../src/core/extract/check'
 import { READ_PAGE_PROMPT } from '../../src/core/extract/prompt'
 import { PageReadingSchema, pageReadingJsonSchema } from '../../src/core/extract/schema'
@@ -9,7 +9,7 @@ import { PageReadingSchema, pageReadingJsonSchema } from '../../src/core/extract
 // Lab only: returns 404 in production so it never spends credits for the public.
 
 const MAX_BYTES = 4_500_000
-const LAB_MODELS: string[] = [AI_MODELS.fast, AI_MODELS.main]
+const LAB_MODELS: string[] = [AI_MODELS.main, AI_MODELS.strong]
 
 const fail = (status: number, error: string, extra: Record<string, unknown> = {}) =>
   Response.json({ error, ...extra }, { status, headers: { 'cache-control': 'no-store' } })
@@ -34,24 +34,36 @@ export default async (req: Request, context: Context) => {
 
   try {
     const ai = new GoogleGenAI({})
-    const res = await ai.models.generateContent({
-      model,
-      contents: [
-        {
-          role: 'user',
-          parts: [
-            { text: isAudio ? 'This is a voice note from a trader about their sales.' : 'This is a photo of a notebook page.' },
-            { inlineData: { mimeType: file.type, data } },
-          ],
-        },
-      ],
-      config: {
-        systemInstruction: READ_PAGE_PROMPT,
-        responseMimeType: 'application/json',
-        responseJsonSchema: pageReadingJsonSchema,
-        temperature: 0,
-      },
-    })
+    const baseConfig: GenerateContentConfig = {
+      systemInstruction: READ_PAGE_PROMPT,
+      responseMimeType: 'application/json',
+      responseJsonSchema: pageReadingJsonSchema,
+      temperature: 0,
+    }
+    const request = (config: GenerateContentConfig) =>
+      ai.models.generateContent({
+        model,
+        contents: [
+          {
+            role: 'user',
+            parts: [
+              { text: isAudio ? 'This is a voice note from a trader about their sales.' : 'This is a photo of a notebook page.' },
+              { inlineData: { mimeType: file.type, data } },
+            ],
+          },
+        ],
+        config,
+      })
+
+    // Thinking tokens bill as output and were over half the cost of a read, so keep them minimal (ADR 0007).
+    let res
+    try {
+      res = await request({ ...baseConfig, thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL } })
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err)
+      if (!/thinking/i.test(message)) throw err
+      res = await request(baseConfig)
+    }
 
     const ms = Date.now() - started
     const usage = {
@@ -59,12 +71,13 @@ export default async (req: Request, context: Context) => {
       output: res.usageMetadata?.candidatesTokenCount ?? null,
       thinking: res.usageMetadata?.thoughtsTokenCount ?? null,
     }
+    const estCredits = estimateCredits(model, usage)
 
     let json: unknown
     try {
       json = JSON.parse(res.text ?? '')
     } catch {
-      return fail(502, 'The model did not return JSON.', { model, ms, usage, raw: (res.text ?? '').slice(0, 2000) })
+      return fail(502, 'The model did not return JSON.', { model, ms, usage, estCredits, raw: (res.text ?? '').slice(0, 2000) })
     }
 
     const parsed = PageReadingSchema.safeParse(json)
@@ -73,13 +86,14 @@ export default async (req: Request, context: Context) => {
         model,
         ms,
         usage,
+        estCredits,
         issues: parsed.error.issues.slice(0, 5),
         raw: (res.text ?? '').slice(0, 2000),
       })
     }
 
     return Response.json(
-      { model, source: isAudio ? 'voice' : 'photo', ms, usage, ...checkReading(parsed.data) },
+      { model, source: isAudio ? 'voice' : 'photo', ms, usage, estCredits, ...checkReading(parsed.data) },
       { headers: { 'cache-control': 'no-store' } },
     )
   } catch (err) {

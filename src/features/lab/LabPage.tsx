@@ -9,6 +9,7 @@ type LabResult = CheckedReading & {
   source: 'photo' | 'voice'
   ms: number
   usage: { input: number | null; output: number | null; thinking: number | null }
+  estCredits: number | null
 }
 
 type Status = { kind: 'idle' } | { kind: 'busy'; message: string } | { kind: 'error'; message: string }
@@ -102,9 +103,9 @@ export default function LabPage() {
 
       <section className="grid gap-3" aria-label="Add a page">
         <div className="nu-toggle" role="group" aria-label="Model">
-          {[AI_MODELS.main, AI_MODELS.fast].map((m) => (
+          {[AI_MODELS.main, AI_MODELS.strong].map((m) => (
             <button key={m} type="button" aria-pressed={model === m} onClick={() => setModel(m)}>
-              {m === AI_MODELS.main ? 'Flash' : 'Flash Lite'}
+              {m === AI_MODELS.main ? 'Flash Lite (default)' : 'Flash (6x cost)'}
             </button>
           ))}
         </div>
@@ -135,6 +136,7 @@ export default function LabPage() {
           <div className="small text-text-muted">
             {result.model} · {(result.ms / 1000).toFixed(1)}s · tokens in {result.usage.input ?? '?'}, out {result.usage.output ?? '?'}
             {result.usage.thinking ? `, thinking ${result.usage.thinking}` : ''}
+            {result.estCredits !== null ? ` · about ${result.estCredits.toFixed(2)} credits` : ''}
           </div>
           <p className="body m-0">
             <strong>{result.reading.pageType.replace('_', ' ')}</strong> in {result.reading.currency}
@@ -161,7 +163,10 @@ export default function LabPage() {
           <dl className="body m-0 grid grid-cols-[1fr_auto] gap-x-4">
             <dt>Sales counted</dt><dd className="m-0 text-right">{formatNaira(result.salesKobo)}</dd>
             <dt>Expenses counted</dt><dd className="m-0 text-right">{formatNaira(result.expensesKobo)}</dd>
-            <dt>Total written on page</dt><dd className="m-0 text-right">{money(result.writtenTotalKobo) || 'none'}</dd>
+            <dt>Totals written on page</dt>
+            <dd className="m-0 text-right">
+              {result.writtenTotalsKobo.length ? result.writtenTotalsKobo.map((t) => formatNaira(t)).join(', ') : 'none'}
+            </dd>
             <dt>Total matches</dt>
             <dd className="m-0 text-right">{result.totalMatches === null ? 'no total' : result.totalMatches ? 'yes' : 'no'}</dd>
             <dt>Lines to check</dt><dd className="m-0 text-right">{result.unsureCount}</dd>

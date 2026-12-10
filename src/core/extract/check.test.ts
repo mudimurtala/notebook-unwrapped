@@ -16,13 +16,13 @@ const line = (over: Partial<ReadLine>): ReadLine => ({
   ...over,
 })
 
-const page = (lines: ReadLine[], writtenTotalNaira: number | null = null): PageReading => ({
+const page = (lines: ReadLine[], writtenTotalsNaira: number[] = []): PageReading => ({
   pageType: 'sales',
   currency: 'NGN',
   pageDate: '2024-08-15',
   transcript: null,
   lines,
-  writtenTotalNaira,
+  writtenTotalsNaira,
   summary: 'test page',
 })
 
@@ -35,7 +35,7 @@ describe('checkReading', () => {
           line({ item: 'Palm oil 1L', qty: 1, unitPriceNaira: 3200, amountNaira: 3200 }),
           line({ item: 'Total sales', kind: 'total', amountNaira: 15700 }),
         ],
-        15700,
+        [15700],
       ),
     )
     expect(r.salesKobo).toBe(1_570_000)
@@ -66,8 +66,23 @@ describe('checkReading', () => {
   })
 
   it('reports a total that does not match', () => {
-    const r = checkReading(page([line({ item: 'Fish', amountNaira: 10000, kind: 'expense' })], 124500))
+    const r = checkReading(page([line({ item: 'Fish', amountNaira: 10000, kind: 'expense' })], [124500]))
     expect(r.totalMatches).toBe(false)
+  })
+
+  it('matches when any of several written totals fits (circled total and "spent")', () => {
+    const r = checkReading(
+      page(
+        [
+          line({ item: 'Fresh fish', kind: 'expense', amountNaira: 100000 }),
+          line({ item: 'Meat', kind: 'expense', amountNaira: 24500 }),
+        ],
+        [124500, 134000],
+      ),
+    )
+    expect(r.totalMatches).toBe(true)
+    expect(r.writtenTotalKobo).toBe(12_450_000)
+    expect(r.writtenTotalsKobo).toHaveLength(2)
   })
 
   it('has a JSON schema for the model', () => {
