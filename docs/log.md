@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date (Lagos time), what changed, why.
 
+## 2026-12-10, production deploy 1
+
+- GitHub linked to Netlify. Production deploy 1 (15 credits, balance 214): database provisioned, `init_schema` applied, `/api/health` live with `"database":"ok"` and `"aiGatewayConfigured":true`.
+- The first AI call failed: `gemini-flash-lite-latest` is in the Gateway list but Google returned 404 for the alias. Moved every model id into `src/core/ai-models.ts` with exact ids (`gemini-3.5-flash-lite` fast, `gemini-3.5-flash` main). The health check now takes `&model=` from an allow list so models can be compared on a free deploy preview instead of a 15 credit production deploy.
+- Branch deploys off, deploy previews on. AI features enabled for the team.
+
 ## 2026-12-10
 
 - Netlify project `notebook-unwrapped` created with the CLI (no deploy yet, 0 credits) and linked locally. Netlify CLI 27.25.0.
@@ -20,7 +26,7 @@ Newest first. Each entry: date (Lagos time), what changed, why.
 ## Open items
 
 - [x] Netlify CLI 26+, link the project, `netlify database init`, Drizzle schema and first migration
-- [ ] Connect GitHub, set deploy previews on and branch deploys off, production deploy 1 to provision the database and activate AI Gateway
+- [x] Connect GitHub, set deploy previews on and branch deploys off, production deploy 1 to provision the database and activate AI Gateway
 - [ ] Consider moving Drizzle to the 1.0 release candidate after the hackathon
 - [ ] AI test: 3 notebook photos and 2 voice notes through Gemini Flash; record accuracy and credit cost
 - [ ] Confirm the `/*` SPA redirect does not shadow `/api/*` function paths

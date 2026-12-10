@@ -2,11 +2,14 @@ import type { Config } from '@netlify/functions'
 import { GoogleGenAI } from '@google/genai'
 import { sql } from 'drizzle-orm'
 import { db } from '../../db/index'
+import { pickHealthModel } from '../../src/core/ai-models'
 
 // GET /api/health checks the database. GET /api/health?ai=1 also makes one tiny AI Gateway call.
+// Add &model=<id> to test another allowed model (see src/core/ai-models.ts).
 export default async (req: Request) => {
   const started = Date.now()
-  const wantsAi = new URL(req.url).searchParams.get('ai') === '1'
+  const params = new URL(req.url).searchParams
+  const wantsAi = params.get('ai') === '1'
   const result: Record<string, unknown> = {
     app: 'notebook-unwrapped',
     time: new Date().toISOString(),
@@ -24,9 +27,11 @@ export default async (req: Request) => {
 
   if (wantsAi) {
     try {
+      const model = pickHealthModel(params.get('model'))
+      result.model = model
       const ai = new GoogleGenAI({})
       const reply = await ai.models.generateContent({
-        model: 'gemini-flash-lite-latest',
+        model,
         contents: 'Reply with the single word OK.',
       })
       result.ai = 'ok'
