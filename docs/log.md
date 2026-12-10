@@ -2,6 +2,14 @@
 
 Newest first. Each entry: date (Lagos time), what changed, why.
 
+## 2026-12-10, Flash Lite results and compact output
+
+- Flash Lite with minimal thinking was as accurate as Flash on the re-test. Daily Sales: 5 lines, ₦28,900, total matches, 0.46 credits. Numbered list (22 lines): all correct, ₦72,350, 1.09 credits. Hausa voice note: correct, 0.17 credits.
+- Shopping list: 21 lines read, sum ₦133,500 against written totals 124,500 and 134,000. The gap is exactly ₦9,000: Garri was read as 19,000 instead of 10,000. Our own total check flagged it as "Total matches: no", which is exactly why numbers are verified in code (ADR 0003).
+- Long pages still cost about 1 credit because output tokens dominate. Added a compact wire format for model output (ADR 0009): about 57% smaller, estimated 0.5 credits for a 22-line page.
+- Stopped flagging half portions where the price written is already for the half ("1/2  250  250").
+- Team balance 163.1 (hackathon spend about 66). Broad lab testing stops here; real reads are now test fixtures in `src/core/extract/schema.test.ts`. 23 tests.
+
 ## 2026-12-10, lab results and going lean
 
 - Lab results on the preview: every photo read correctly with Flash; Flash Lite was faster. Pidgin voice note read perfectly. A Hausa WhatsApp voice note ("Yau na sayar da maggi kwali daya akan dubu tara da dari biyar") became Maggi x1 carton, ₦9,500, correct.
@@ -46,7 +54,8 @@ Newest first. Each entry: date (Lagos time), what changed, why.
 - [x] Connect GitHub, set deploy previews on and branch deploys off, production deploy 1 to provision the database and activate AI Gateway
 - [ ] Consider moving Drizzle to the 1.0 release candidate after the hackathon
 - [x] AI test in `/lab` on the deploy preview (photos, Pidgin and Hausa voice notes)
-- [ ] Re-test 3 photos and 1 voice note on Flash Lite with minimal thinking; confirm accuracy and about 0.2 credits a read
+- [x] Re-test on Flash Lite with minimal thinking (accurate; voice 0.17 credits, long pages about 1 credit before ADR 0009)
+- [ ] One check read of the 22-line page after ADR 0009 to confirm the lower cost
 - [ ] Daily cap on live AI calls in production (`ai_usage`) before the public reading flow ships
 - [ ] Confirm the `/*` SPA redirect does not shadow `/api/*` function paths
 - [ ] Collect sample notebook pages with permission

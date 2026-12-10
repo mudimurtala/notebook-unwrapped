@@ -3,7 +3,7 @@ import { GoogleGenAI, ThinkingLevel, type GenerateContentConfig } from '@google/
 import { AI_MODELS, estimateCredits } from '../../src/core/ai-models'
 import { checkReading } from '../../src/core/extract/check'
 import { READ_PAGE_PROMPT } from '../../src/core/extract/prompt'
-import { PageReadingSchema, pageReadingJsonSchema } from '../../src/core/extract/schema'
+import { fromWire, WirePageSchema, wirePageJsonSchema } from '../../src/core/extract/schema'
 
 // POST /api/lab/read with form field "file" (a photo or a WAV voice note) and optional "model".
 // Lab only: returns 404 in production so it never spends credits for the public.
@@ -37,7 +37,7 @@ export default async (req: Request, context: Context) => {
     const baseConfig: GenerateContentConfig = {
       systemInstruction: READ_PAGE_PROMPT,
       responseMimeType: 'application/json',
-      responseJsonSchema: pageReadingJsonSchema,
+      responseJsonSchema: wirePageJsonSchema,
       temperature: 0,
     }
     const request = (config: GenerateContentConfig) =>
@@ -80,7 +80,7 @@ export default async (req: Request, context: Context) => {
       return fail(502, 'The model did not return JSON.', { model, ms, usage, estCredits, raw: (res.text ?? '').slice(0, 2000) })
     }
 
-    const parsed = PageReadingSchema.safeParse(json)
+    const parsed = WirePageSchema.safeParse(json)
     if (!parsed.success) {
       return fail(502, 'The model reply did not match the schema.', {
         model,
@@ -93,7 +93,7 @@ export default async (req: Request, context: Context) => {
     }
 
     return Response.json(
-      { model, source: isAudio ? 'voice' : 'photo', ms, usage, estCredits, ...checkReading(parsed.data) },
+      { model, source: isAudio ? 'voice' : 'photo', ms, usage, estCredits, ...checkReading(fromWire(parsed.data)) },
       { headers: { 'cache-control': 'no-store' } },
     )
   } catch (err) {

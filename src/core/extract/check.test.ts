@@ -85,6 +85,12 @@ describe('checkReading', () => {
     expect(r.writtenTotalsKobo).toHaveLength(2)
   })
 
+  it('does not flag half portions priced as written ("1/2  250  250")', () => {
+    const r = checkReading(page([line({ item: 'Sachet water', qty: 0.5, unitPriceNaira: 250, amountNaira: 250 })]))
+    expect(r.lines[0].confidence).toBe('sure')
+    expect(r.salesKobo).toBe(25_000)
+  })
+
   it('has a JSON schema for the model', () => {
     expect(PageReadingSchema.safeParse(page([])).success).toBe(true)
   })

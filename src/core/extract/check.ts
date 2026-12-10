@@ -37,11 +37,14 @@ export function checkReading(reading: PageReading): CheckedReading {
       flags.push('amount worked out from qty and unit price')
     }
 
+    // A fraction such as "1/2" with price equal to amount means the price is already for that portion.
+    const priceIsForPortion = line.qty !== null && line.qty < 1 && unitPriceKobo === amountKobo
     if (
       line.amountNaira !== null &&
       unitPriceKobo !== null &&
       line.qty !== null &&
       amountKobo !== null &&
+      !priceIsForPortion &&
       Math.abs(Math.round(unitPriceKobo * line.qty) - amountKobo) > 100
     ) {
       flags.push('qty times unit price does not match the amount')
