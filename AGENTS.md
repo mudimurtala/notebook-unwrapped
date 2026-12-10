@@ -22,7 +22,10 @@ Built for Netlify Unwrapped 2026, Week 2 (work tools or year in review). Deadlin
 | Install | `npm install` |
 | Dev server (with functions, database, AI Gateway) | `netlify dev` |
 | Frontend only | `npm run dev` |
-| Type check and build | `npm run build` |
+| Type check (app, db, functions) | `npm run typecheck` |
+| Build | `npm run build` |
+| New migration after editing `db/schema.ts` | `npx drizzle-kit generate --name <what_changed>` |
+| Apply migrations to the local database | `netlify database migrations apply` |
 | Tests | `npm test` |
 
 ## Structure
