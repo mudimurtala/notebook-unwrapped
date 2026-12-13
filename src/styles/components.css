@@ -17,9 +17,9 @@ body { margin: 0; background: var(--paper); color: var(--text); font-family: var
 .nu-btn--block { width: 100%; }
 
 /* TextField: you write on a ruled line */
-.nu-field { display: grid; gap: var(--space-1); }
+.nu-field { display: grid; gap: var(--space-1); min-width: 0; }
 .nu-field__label { font: 600 14px/20px var(--font-sans); color: var(--text); }
-.nu-field__input { appearance: none; border: 0; border-bottom: 1.5px solid var(--line); border-radius: var(--radius-sm) var(--radius-sm) 0 0; background: var(--paper-raised); padding: var(--space-2) var(--space-3); font: 400 20px/28px var(--font-hand); color: var(--ink); min-height: 48px; }
+.nu-field__input { appearance: none; width: 100%; min-width: 0; box-sizing: border-box; border: 0; border-bottom: 1.5px solid var(--line); border-radius: var(--radius-sm) var(--radius-sm) 0 0; background: var(--paper-raised); padding: var(--space-2) var(--space-3); font: 400 20px/28px var(--font-hand); color: var(--ink); min-height: 48px; }
 .nu-field__input::placeholder { color: var(--text-muted); font-family: var(--font-sans); font-size: 16px; }
 .nu-field__input:focus { outline: none; border-bottom: 2px solid var(--ink); box-shadow: 0 2px 0 0 var(--ink); }
 .nu-field__help { font: 400 14px/20px var(--font-sans); color: var(--text-muted); }

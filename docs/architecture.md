@@ -6,12 +6,15 @@ Full plan with diagram: https://claude.ai/artifact/7irmpKWTAPeXW4fzh8MP1T
 
 ## Flow
 
+0. `POST /api/notebooks` creates a notebook and returns an owner key once. The phone keeps it in localStorage and sends it as `x-owner-key`; the server stores only its SHA-256 hash. `GET` and `DELETE /api/notebooks/:slug` read or remove it.
 1. Phone compresses a photo (about 1600px JPEG) or records a voice note.
-2. `POST /api/notebooks/:slug/pages` sends it to Gemini Flash through AI Gateway with a strict JSON schema. The result is checked with zod and saved as draft entries. The media is discarded.
-3. The trader confirms or edits lines (`PATCH /api/notebooks/:slug/entries`).
+2. `POST /api/notebooks/:slug/pages` (multipart, field `file`) checks the owner key and the daily AI cap, sends the media to Gemini 3.5 Flash Lite through AI Gateway with a strict JSON schema, checks the result with zod and returns draft lines. Only a `pages` row is stored (status `read` or `failed`); the media is discarded and no lines are saved yet.
+3. The trader checks and edits the drafts on the phone, then `PUT /api/notebooks/:slug/pages/:pageId/lines` saves them as confirmed entries (replacing any earlier save for that page).
 4. `POST /api/notebooks/:slug/unwrap` runs SQL aggregates over confirmed entries, sends only those facts to the model to write slides in Pidgin and English, and saves the review.
 5. `GET /api/notebooks/:slug/review` serves the public story with CDN cache headers.
 6. `POST /api/notebooks/:slug/ask` answers questions by letting the model pick from fixed, parameterised queries.
+
+Handlers live in `netlify/lib/api.ts` and take their dependencies (database, reader, clock, cap) as arguments, so tests run them against PGlite with a fake reader and `npm run dev:mock` runs them inside Vite. The files in `netlify/functions/` only wire them to paths.
 
 ## Data model
 
@@ -19,7 +22,7 @@ Full plan with diagram: https://claude.ai/artifact/7irmpKWTAPeXW4fzh8MP1T
 | --- | --- |
 | `notebooks` | `id` uuid, `slug`, `shop_name`, `owner_key_hash`, `language`, `is_public`, `created_at` |
 | `pages` | `id`, `notebook_id`, `source` (photo, voice), `status`, `model`, `created_at` |
-| `entries` | `id`, `notebook_id`, `page_id`, `entry_date`, `item`, `qty`, `unit_price_kobo`, `amount_kobo`, `kind` (sale, expense), `confidence`, `confirmed` |
+| `entries` | `id`, `notebook_id`, `page_id`, `entry_date`, `item`, `qty` (real, for ½), `unit`, `position` (order on the page), `unit_price_kobo`, `amount_kobo`, `kind` (sale, expense), `confidence`, `confirmed` |
 | `reviews` | `id`, `notebook_id`, `facts_json`, `story_json`, `language`, `model`, `created_at` |
 | `ai_usage` | `day`, `calls`, `est_credits` |
 

@@ -2,6 +2,14 @@
 
 Newest first. Each entry: date (Lagos time), what changed, why.
 
+## 2026-12-13, Day 1: the capture flow
+
+- Check read of the 22-line page after the money-fields fix: all 22 amounts read, 0 lines to check, ₦66,850, 0.66 credits. Open item closed.
+- API: create, open and delete a notebook; read a page (photo or voice) into draft lines; save the checked lines. Owner key in localStorage, only its hash on the server (ADR 0005). Daily cap of 25 AI reads (`NU_AI_DAILY_CAP` to change), reserved atomically in `ai_usage` before the AI call; failed reads still count. Uploads over 4.5 MB or of the wrong type are refused before any AI is spent.
+- Schema: `entries` gains `unit`, `position` and a real-number `qty` (pages write ½). One migration, `entry_unit_qty_position`.
+- Screens: home (your notebooks, start a notebook), notebook (totals, add a page sheet with snap, choose, record and upload a WhatsApp voice note), review (tap a line to fix it, add or remove lines, check against the totals written on the page), delete with a confirm sheet. Pidgin and English story language is chosen at creation.
+- Testing: PGlite runs the real migrations in tests. 52 tests across core, repo and API handlers. `npm run dev:mock` runs the whole app with a stand-in AI for free. A Playwright run at 360px went through create, photo read, fixing the Garri misread (total then matches ₦124,500), save, voice note, reload, another phone refused, night theme, no sideways scroll, delete. It caught two bugs, both fixed: the line editor overflowed at 360px, and saved lines came back in random order (fixed with `position`).
+
 ## 2026-12-10, money fields required
 
 - Check read after ADR 0009: 0.53 credits (923 output tokens, as estimated) but every amount was missing on the 22-line page. Cause: `price` and `amount` were optional in the wire schema. Now both are required with null allowed, renamed `amt` to `amount`, and the prompt says every line must carry them. ADR 0009 amended, 2 new tests (25 in total).
@@ -59,7 +67,7 @@ Newest first. Each entry: date (Lagos time), what changed, why.
 - [ ] Consider moving Drizzle to the 1.0 release candidate after the hackathon
 - [x] AI test in `/lab` on the deploy preview (photos, Pidgin and Hausa voice notes)
 - [x] Re-test on Flash Lite with minimal thinking (accurate; voice 0.17 credits, long pages about 1 credit before ADR 0009)
-- [ ] One check read of the 22-line page after ADR 0009 to confirm the lower cost
-- [ ] Daily cap on live AI calls in production (`ai_usage`) before the public reading flow ships
-- [ ] Confirm the `/*` SPA redirect does not shadow `/api/*` function paths
+- [x] One check read of the 22-line page after ADR 0009 to confirm the lower cost (0.66 credits, all amounts)
+- [x] Daily cap on live AI calls in production (`ai_usage`) before the public reading flow ships
+- [x] Confirm the `/*` SPA redirect does not shadow `/api/*` function paths (health check works on the preview)
 - [ ] Collect sample notebook pages with permission

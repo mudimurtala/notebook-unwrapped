@@ -2,6 +2,7 @@ import {
   bigint,
   boolean,
   date,
+  doublePrecision,
   index,
   integer,
   jsonb,
@@ -57,7 +58,11 @@ export const entries = pgTable(
     pageId: uuid('page_id').references(() => pages.id, { onDelete: 'set null' }),
     entryDate: date('entry_date', { mode: 'string' }),
     item: text().notNull(),
-    qty: integer(),
+    // Real number: pages carry quantities like 1/2 (0.5).
+    qty: doublePrecision(),
+    unit: text(),
+    // Order of the line on its page, so saved pages read like the notebook.
+    position: integer().notNull().default(0),
     unitPriceKobo: bigint('unit_price_kobo', { mode: 'number' }),
     amountKobo: bigint('amount_kobo', { mode: 'number' }).notNull(),
     kind: entryKind().notNull().default('sale'),

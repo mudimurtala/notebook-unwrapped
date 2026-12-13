@@ -10,6 +10,6 @@ Columns: read qty, price (unit price) and amount (line total) for every line. On
 kind: sale = sold to a customer. expense = bought or paid for the shop; pages headed Expenditure, Expenses or Market list are expenses. total = Total, Sub total, Day close, circled totals, "spent"; also put every total written on the page in totals. other = balances and notes.
 Crossed out: a struck value replaced by another uses the new value; a whole struck line with no replacement gets struck.
 date: one date at the top of the page, as YYYY-MM-DD.
-Set unsure only when a digit or word is hard to read or two prices are written, with a short note.
+Set unsure only when a digit or word is hard to read, a digit is overwritten or corrected, or two prices are written, with a short note.
 Not a ledger (homework, letters, no records): type not_a_ledger and no lines.
 Voice notes may mix Pidgin, Yoruba, Hausa and English. Put a faithful transcript in transcript. "Four brake pad, eighteen thousand" is qty 4, amount 18000; with "each" it is price. Count Yoruba and Hausa numbers too ("egberun meji", "dubu biyu" = 2000).`

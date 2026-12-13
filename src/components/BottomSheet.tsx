@@ -1,0 +1,37 @@
+import { useEffect, useRef, type ReactNode } from 'react'
+
+/** Choices and edits slide up from the thumb (design system: BottomSheet). Escape or the scrim closes it. */
+export function BottomSheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const panel = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    const previous = document.activeElement as HTMLElement | null
+    panel.current?.focus()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+      previous?.focus()
+    }
+  }, [onClose])
+
+  return (
+    <div className="fixed inset-0 z-40">
+      <div className="nu-scrim" onClick={onClose} aria-hidden="true" />
+      <div
+        ref={panel}
+        tabIndex={-1}
+        className="nu-sheet mx-auto max-h-[90dvh] max-w-[var(--column-max)] overflow-y-auto outline-none"
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
+      >
+        <span className="nu-sheet__grip" aria-hidden="true" />
+        <h2 className="title-2 m-0">{title}</h2>
+        {children}
+      </div>
+    </div>
+  )
+}
