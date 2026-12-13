@@ -9,6 +9,7 @@ import { forgetNotebook, ownerKeyFor } from '../../lib/store'
 import { useVoiceRecorder } from '../../lib/useVoiceRecorder'
 import { CapturePreview, type Capture } from './CapturePreview'
 import { PageCard } from './PageCard'
+import { PageScreen } from './PageScreen'
 import { ReviewPanel } from './ReviewPanel'
 
 type Stage =
@@ -17,13 +18,12 @@ type Stage =
   | { kind: 'reading'; message: string }
   | { kind: 'review'; reading: PageReadingView; preview: string | null }
 
-export default function NotebookScreen({ slug }: { slug: string }) {
+export default function NotebookScreen({ slug, pageId }: { slug: string; pageId?: string }) {
   const ownerKey = ownerKeyFor(slug)
   const [view, setView] = useState<NotebookView | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [stage, setStage] = useState<Stage>({ kind: 'view' })
-  const [sheet, setSheet] = useState<'add' | 'delete' | null>(null)
-  const [openPage, setOpenPage] = useState<string | null>(null)
+  const [sheet, setSheet] = useState<'add' | 'menu' | 'delete' | null>(null)
   const [deletingPage, setDeletingPage] = useState<{ id: string; number: number } | null>(null)
   const [toast, setToast] = useState<{ text: string; error?: boolean } | null>(null)
   const [saving, setSaving] = useState(false)
@@ -108,7 +108,6 @@ export default function NotebookScreen({ slug }: { slug: string }) {
       const res = await api.saveLines(slug, ownerKey, stage.reading.pageId, lines)
       await load()
       dropCapture()
-      setOpenPage(res.pageId)
       setToast({ text: `Page saved. ${res.saved === 1 ? '1 line' : `${res.saved} lines`} added.` })
     } catch (err) {
       setToast({ text: err instanceof Error ? err.message : String(err), error: true })
@@ -134,6 +133,7 @@ export default function NotebookScreen({ slug }: { slug: string }) {
     try {
       await api.deletePage(slug, ownerKey, deletingPage.id)
       await load()
+      navigate(`/n/${slug}`, { replace: true })
       setToast({ text: `Page ${deletingPage.number} deleted.` })
       setDeletingPage(null)
     } catch (err) {
@@ -141,6 +141,14 @@ export default function NotebookScreen({ slug }: { slug: string }) {
       setToast({ text: err instanceof Error ? err.message : String(err), error: true })
     }
   }
+
+  const pageIndex = view && pageId ? view.pages.findIndex((p) => p.id === pageId) : -1
+  const openPage = (number: number) => view && navigate(`/n/${slug}/p/${view.pages[number - 1].id}`)
+
+  useEffect(() => {
+    // A page link for a page that no longer exists goes back to the notebook.
+    if (view && pageId && pageIndex === -1) navigate(`/n/${slug}`, { replace: true })
+  }, [view, pageId, pageIndex, slug])
 
   if (!ownerKey) {
     return (
@@ -156,12 +164,30 @@ export default function NotebookScreen({ slug }: { slug: string }) {
 
   return (
     <Shell>
-      <header className="flex items-start justify-between gap-3 pt-6 pb-4">
-        <div className="min-w-0">
-          <button type="button" className="nu-btn nu-btn--quiet -ml-3" style={{ minHeight: 40 }} onClick={() => navigate('/')}>All notebooks</button>
-          <h1 className="title-1 m-0 break-words text-text">{view?.notebook.shopName ?? ' '}</h1>
-        </div>
-      </header>
+      {stage.kind === 'view' && view && pageIndex >= 0 ? (
+        <PageScreen
+          page={view.pages[pageIndex]}
+          number={pageIndex + 1}
+          pageCount={view.pages.length}
+          shopName={view.notebook.shopName}
+          onBack={() => navigate(`/n/${slug}`)}
+          onGo={(n) => {
+            const target = view.pages[n - 1]
+            if (target) navigate(`/n/${slug}/p/${target.id}`, { replace: true })
+          }}
+          onDelete={() => setDeletingPage({ id: view.pages[pageIndex].id, number: pageIndex + 1 })}
+        />
+      ) : (
+        <header className="flex items-start justify-between gap-3 pt-6 pb-4">
+          <div className="min-w-0">
+            <button type="button" className="nu-btn nu-btn--quiet -ml-3" style={{ minHeight: 40 }} onClick={() => navigate('/')}>All notebooks</button>
+            <h1 className="title-1 m-0 break-words text-text">{view?.notebook.shopName ?? ' '}</h1>
+          </div>
+          {view && stage.kind === 'view' && (
+            <button type="button" className="nu-iconbtn mt-1" aria-label="Notebook options" onClick={() => setSheet('menu')}>⋯</button>
+          )}
+        </header>
+      )}
 
       {loadError && (
         <div className="nu-toast nu-toast--error mb-4" role="alert">
@@ -200,7 +226,7 @@ export default function NotebookScreen({ slug }: { slug: string }) {
         />
       )}
 
-      {stage.kind === 'view' && view && (
+      {stage.kind === 'view' && view && pageIndex < 0 && !pageId && (
         <>
           <section className="grid grid-cols-2 gap-3" aria-label="Totals so far">
             <Stat label="Sales" value={formatNaira(view.totals.salesKobo)} />
@@ -232,19 +258,11 @@ export default function NotebookScreen({ slug }: { slug: string }) {
                 .map((page, i) => ({ page, number: i + 1 }))
                 .reverse()
                 .map(({ page, number }) => (
-                  <PageCard
-                    key={page.id}
-                    page={page}
-                    number={number}
-                    open={openPage === page.id}
-                    onToggle={() => setOpenPage((id) => (id === page.id ? null : page.id))}
-                    onDelete={() => setDeletingPage({ id: page.id, number })}
-                  />
+                  <PageCard key={page.id} page={page} number={number} onOpen={() => openPage(number)} />
                 ))}
             </section>
           )}
 
-          <button type="button" className="nu-btn nu-btn--quiet mt-10" onClick={() => setSheet('delete')}>Delete this notebook</button>
         </>
       )}
 
@@ -267,6 +285,18 @@ export default function NotebookScreen({ slug }: { slug: string }) {
               Upload a WhatsApp voice note
               <input type="file" accept="audio/*,.opus,.ogg,.m4a" className="sr-only" onChange={(e) => void onAudio(e.target.files?.[0])} />
             </label>
+          </div>
+        </BottomSheet>
+      )}
+
+      {sheet === 'menu' && view && (
+        <BottomSheet title={view.notebook.shopName} onClose={() => setSheet(null)}>
+          <p className="small m-0 text-text-muted">
+            {view.pages.length === 1 ? '1 page' : `${view.pages.length} pages`}, kept on this phone only. Anyone with this phone can open it.
+          </p>
+          <div className="nu-sheet__actions">
+            <button type="button" className="nu-btn nu-btn--danger nu-btn--block" onClick={() => setSheet('delete')}>Delete notebook</button>
+            <button type="button" className="nu-btn nu-btn--quiet nu-btn--block" onClick={() => setSheet(null)}>Cancel</button>
           </div>
         </BottomSheet>
       )}

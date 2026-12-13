@@ -15,6 +15,8 @@ Full plan with diagram: https://claude.ai/artifact/7irmpKWTAPeXW4fzh8MP1T
 5. `GET /api/notebooks/:slug/review` serves the public story with CDN cache headers.
 6. `POST /api/notebooks/:slug/ask` answers questions by letting the model pick from fixed, parameterised queries.
 
+Screens: `/` home, `/n/:slug` notebook, `/n/:slug/p/:pageId` one saved page (same component as the notebook, so no second download), `/lab` reading lab (404 in production).
+
 Handlers live in `netlify/lib/api.ts` and take their dependencies (database, reader, clock, cap) as arguments, so tests run them against PGlite with a fake reader and `npm run dev:mock` runs them inside Vite. The files in `netlify/functions/` only wire them to paths.
 
 ## Data model

@@ -2,6 +2,13 @@
 
 Newest first. Each entry: date (Lagos time), what changed, why.
 
+## 2026-12-13, pages on their own screen, menus, faster tests
+
+Mudi's second phone test: the preview, compact rows and thousands fix all worked (page 2 re-read came back in thousands with one line to check). Two more requests, both done:
+- Opening a page no longer drops it down inside the notebook (a 50-line page would mean a long scroll again). Each page opens on its own screen at `/n/:slug/p/:pageId`, like opening a chat: sticky top bar with back and options, page totals, Sales and Expenses headings pinned while scrolling, and previous and next page buttons. The phone's back button returns to the notebook at the same scroll spot (the router now remembers scroll per screen). Saved pages are one two-line row each: page and amount, then kind, line count and time.
+- "Delete this notebook" left the bottom of the screen for a ⋯ menu in the notebook header; "Delete page" lives in the page screen's ⋯ menu. Both still confirm.
+- Tests: on Mudi's laptop the first database test timed out in setup (PGlite took 18 s to start, the limit was 10 s) and the suite took 77 s. Each test file now starts PGlite once and empties it between tests, and `vitest.config.ts` allows 60 s for setup. The suite runs in about 6 s here.
+
 ## 2026-12-13, phone test fixes: preview, compact pages, thousands
 
 Mudi tested Day 1 on the deploy preview with two real pages (0.57 credits a read, team balance 156). Three findings, all fixed:
@@ -9,7 +16,7 @@ Mudi tested Day 1 on the deploy preview with two real pages (0.57 credits a read
 - Too much scrolling. Every line took two ruled rows because Sale or Expense sat under each item. New `Ledger` component: one 44px ruled line per entry, grouped under Sales and Expenses with subtotals, unsure lines marked with a pencil "?" in the margin. The review screen has a sticky bar with the page total check and Save, and the photo is a thumbnail that opens full screen. Saved pages fold into cards, newest first, open one at a time, each with Delete page (new `DELETE /api/notebooks/:slug/pages/:pageId`).
 - An expenditure page written in thousands ("#350.000") was read as ₦350 and totalled ₦2,104 instead of ₦2,104,000. Cause: our own prompt said "#107.50 is 107.5". The prompt now explains the dot-thousands habit. As a deterministic safety net, `looksLikeThousands` spots pages whose amounts are implausibly small and the review offers "Multiply all by 1,000".
 - Tests: 58 (thousands check, page deletion, Lagos dates). Playwright at 360px covers preview, turn, zoom, retake, compact review, fixing Garri, the thousands fix, folded cards, delete page, voice preview, discard confirm.
-- Design system artifact still shows the older two-row EntryRow; to update with Ledger, PageCard, ActionBar and the photo preview.
+- Design system artifact still shows the older two-row EntryRow; to update with Ledger, page rows, TopBar, ActionBar and the photo preview.
 
 ## 2026-12-13, Day 1: the capture flow
 

@@ -19,6 +19,7 @@
     "netlify/functions",
     "netlify/lib",
     "test",
-    "vite.mock.config.ts"
+    "vite.mock.config.ts",
+    "vitest.config.ts"
   ]
 }

@@ -11,12 +11,12 @@ export type LedgerLine = {
   note?: string | null
 }
 
-type Props = { lines: LedgerLine[]; onTap?: (line: LedgerLine) => void; empty?: string }
+type Props = { lines: LedgerLine[]; onTap?: (line: LedgerLine) => void; empty?: string; sticky?: boolean }
 
 const qtyText = (l: LedgerLine) => (l.qty === null ? '' : `×${l.qty}${l.unit ? ` ${l.unit}` : ''}`)
 
 /** Lines as they sit in the notebook: one ruled line each, grouped under Sales and Expenses with a subtotal. */
-export function Ledger({ lines, onTap, empty = 'No lines yet.' }: Props) {
+export function Ledger({ lines, onTap, empty = 'No lines yet.', sticky = false }: Props) {
   if (lines.length === 0) {
     return (
       <div className="nu-ledger">
@@ -29,7 +29,7 @@ export function Ledger({ lines, onTap, empty = 'No lines yet.' }: Props) {
     .filter((g) => g.lines.length > 0)
 
   return (
-    <div className="nu-ledger">
+    <div className={`nu-ledger${sticky ? ' nu-ledger--sticky' : ''}`}>
       {groups.map((g) => (
         <div key={g.kind} role="group" aria-label={g.kind === 'sale' ? 'Sales' : 'Expenses'}>
           <div className="nu-ledger__group">
