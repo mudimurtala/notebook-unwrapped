@@ -9,7 +9,8 @@ Full plan with diagram: https://claude.ai/artifact/7irmpKWTAPeXW4fzh8MP1T
 0. `POST /api/notebooks` creates a notebook and returns an owner key once. The phone keeps it in localStorage and sends it as `x-owner-key`; the server stores only its SHA-256 hash. `GET` and `DELETE /api/notebooks/:slug` read or remove it.
 1. Phone compresses a photo (about 1600px JPEG) or records a voice note.
 2. `POST /api/notebooks/:slug/pages` (multipart, field `file`) checks the owner key and the daily AI cap, sends the media to Gemini 3.5 Flash Lite through AI Gateway with a strict JSON schema, checks the result with zod and returns draft lines. Only a `pages` row is stored (status `read` or `failed`); the media is discarded and no lines are saved yet.
-3. The trader checks and edits the drafts on the phone, then `PUT /api/notebooks/:slug/pages/:pageId/lines` saves them as confirmed entries (replacing any earlier save for that page).
+2b. Before step 2 the phone shows the photo (turn, zoom, retake) or plays back the voice note; nothing is sent until the trader taps Read.
+3. The trader checks and edits the drafts on the phone, then `PUT /api/notebooks/:slug/pages/:pageId/lines` saves them as confirmed entries (replacing any earlier save for that page). `DELETE /api/notebooks/:slug/pages/:pageId` removes a page and its lines.
 4. `POST /api/notebooks/:slug/unwrap` runs SQL aggregates over confirmed entries, sends only those facts to the model to write slides in Pidgin and English, and saves the review.
 5. `GET /api/notebooks/:slug/review` serves the public story with CDN cache headers.
 6. `POST /api/notebooks/:slug/ask` answers questions by letting the model pick from fixed, parameterised queries.

@@ -7,10 +7,13 @@ import { compressImage, toWav16k } from '../../lib/media'
 import { navigate } from '../../lib/router'
 import { forgetNotebook, ownerKeyFor } from '../../lib/store'
 import { useVoiceRecorder } from '../../lib/useVoiceRecorder'
+import { CapturePreview, type Capture } from './CapturePreview'
+import { PageCard } from './PageCard'
 import { ReviewPanel } from './ReviewPanel'
 
 type Stage =
   | { kind: 'view' }
+  | { kind: 'preview'; capture: Capture }
   | { kind: 'reading'; message: string }
   | { kind: 'review'; reading: PageReadingView; preview: string | null }
 
@@ -20,6 +23,8 @@ export default function NotebookScreen({ slug }: { slug: string }) {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [stage, setStage] = useState<Stage>({ kind: 'view' })
   const [sheet, setSheet] = useState<'add' | 'delete' | null>(null)
+  const [openPage, setOpenPage] = useState<string | null>(null)
+  const [deletingPage, setDeletingPage] = useState<{ id: string; number: number } | null>(null)
   const [toast, setToast] = useState<{ text: string; error?: boolean } | null>(null)
   const [saving, setSaving] = useState(false)
 
@@ -43,25 +48,39 @@ export default function NotebookScreen({ slug }: { slug: string }) {
     return () => window.clearTimeout(t)
   }, [toast])
 
-  async function read(file: File, preview: string | null) {
+  async function read(capture: Capture) {
     if (!ownerKey) return
-    setSheet(null)
     setToast(null)
-    setStage({ kind: 'reading', message: file.type.startsWith('audio/') ? 'Listening to your voice note…' : 'Reading your page…' })
+    const preview = capture.kind === 'photo' ? capture.url : null
+    setStage({ kind: 'reading', message: capture.kind === 'voice' ? 'Listening to your voice note…' : 'Reading your page…' })
     try {
-      const reading = await api.readPage(slug, ownerKey, file)
+      const reading = await api.readPage(slug, ownerKey, capture.file)
+      if (capture.kind === 'voice') URL.revokeObjectURL(capture.url)
       setStage({ kind: 'review', reading, preview })
     } catch (err) {
-      setStage({ kind: 'view' })
+      // Keep the photo on screen so the trader can try again without snapping it twice.
+      setStage({ kind: 'preview', capture })
       setToast({ text: err instanceof Error ? err.message : String(err), error: true })
     }
+  }
+
+  function showPreview(capture: Capture) {
+    setSheet(null)
+    setToast(null)
+    setStage({ kind: 'preview', capture })
+  }
+
+  function dropCapture() {
+    if (stage.kind === 'preview') URL.revokeObjectURL(stage.capture.url)
+    if (stage.kind === 'review' && stage.preview) URL.revokeObjectURL(stage.preview)
+    setStage({ kind: 'view' })
   }
 
   async function onPhoto(file: File | undefined) {
     if (!file) return
     try {
       const small = await compressImage(file)
-      await read(small, URL.createObjectURL(small))
+      showPreview({ kind: 'photo', file: small, url: URL.createObjectURL(small) })
     } catch {
       setToast({ text: "This photo couldn't be prepared. Try another one.", error: true })
     }
@@ -70,9 +89,9 @@ export default function NotebookScreen({ slug }: { slug: string }) {
   async function onAudio(blob: Blob | undefined) {
     if (!blob) return
     try {
-      await read(await toWav16k(blob), null)
+      const wav = await toWav16k(blob)
+      showPreview({ kind: 'voice', file: wav, url: URL.createObjectURL(wav) })
     } catch {
-      setStage({ kind: 'view' })
       setToast({ text: "This voice note couldn't be opened. Try recording again.", error: true })
     }
   }
@@ -87,9 +106,10 @@ export default function NotebookScreen({ slug }: { slug: string }) {
     setSaving(true)
     try {
       const res = await api.saveLines(slug, ownerKey, stage.reading.pageId, lines)
-      setStage({ kind: 'view' })
-      setToast({ text: `Page saved. ${res.saved === 1 ? '1 line' : `${res.saved} lines`} added.` })
       await load()
+      dropCapture()
+      setOpenPage(res.pageId)
+      setToast({ text: `Page saved. ${res.saved === 1 ? '1 line' : `${res.saved} lines`} added.` })
     } catch (err) {
       setToast({ text: err instanceof Error ? err.message : String(err), error: true })
     } finally {
@@ -105,6 +125,19 @@ export default function NotebookScreen({ slug }: { slug: string }) {
       navigate('/')
     } catch (err) {
       setSheet(null)
+      setToast({ text: err instanceof Error ? err.message : String(err), error: true })
+    }
+  }
+
+  async function removePage() {
+    if (!ownerKey || !deletingPage) return
+    try {
+      await api.deletePage(slug, ownerKey, deletingPage.id)
+      await load()
+      setToast({ text: `Page ${deletingPage.number} deleted.` })
+      setDeletingPage(null)
+    } catch (err) {
+      setDeletingPage(null)
       setToast({ text: err instanceof Error ? err.message : String(err), error: true })
     }
   }
@@ -144,13 +177,26 @@ export default function NotebookScreen({ slug }: { slug: string }) {
         </section>
       )}
 
+      {stage.kind === 'preview' && (
+        <CapturePreview
+          capture={stage.capture}
+          readsLeft={view?.readsLeftToday ?? 0}
+          onChange={(capture) => setStage({ kind: 'preview', capture })}
+          onRead={() => void read(stage.capture)}
+          onRetake={() => {
+            dropCapture()
+            setSheet('add')
+          }}
+        />
+      )}
+
       {stage.kind === 'review' && (
         <ReviewPanel
           reading={stage.reading}
           preview={stage.preview}
           saving={saving}
           onSave={(lines) => void save(lines)}
-          onDiscard={() => setStage({ kind: 'view' })}
+          onDiscard={dropCapture}
         />
       )}
 
@@ -178,22 +224,23 @@ export default function NotebookScreen({ slug }: { slug: string }) {
               <p className="nu-empty__text">Snap your first page or send a voice note. We'll read the lines for you to check.</p>
             </section>
           ) : (
-            <section className="mt-8 grid gap-6" aria-label="Saved pages">
-              {view.pages.map((page, i) => (
-                <article key={page.id} className="nu-page" style={{ minHeight: 0 }} aria-label={`Page ${i + 1}`}>
-                  <div className="nu-page__head">
-                    <span>Page {i + 1}, {page.source === 'voice' ? 'voice note' : 'photo'}</span>
-                    <span>{page.lines.length === 1 ? '1 line' : `${page.lines.length} lines`}</span>
-                  </div>
-                  {page.lines.map((l) => (
-                    <div key={l.id} className="nu-entry nu-entry--sure" style={{ cursor: 'default' }}>
-                      <span className="nu-entry__item">{l.qty !== null ? `${l.item} ×${l.qty}${l.unit ? ` ${l.unit}` : ''}` : l.item}</span>
-                      <span className="nu-entry__amount">{formatNaira(l.amountKobo)}</span>
-                      <span className="nu-entry__mark">{l.kind === 'sale' ? 'Sale' : 'Expense'}</span>
-                    </div>
-                  ))}
-                </article>
-              ))}
+            <section className="mt-8 grid gap-3" aria-labelledby="pages-title">
+              <h2 id="pages-title" className="small m-0 font-semibold text-text-muted">
+                {view.pages.length === 1 ? '1 page' : `${view.pages.length} pages`}, newest first
+              </h2>
+              {view.pages
+                .map((page, i) => ({ page, number: i + 1 }))
+                .reverse()
+                .map(({ page, number }) => (
+                  <PageCard
+                    key={page.id}
+                    page={page}
+                    number={number}
+                    open={openPage === page.id}
+                    onToggle={() => setOpenPage((id) => (id === page.id ? null : page.id))}
+                    onDelete={() => setDeletingPage({ id: page.id, number })}
+                  />
+                ))}
             </section>
           )}
 
@@ -214,7 +261,7 @@ export default function NotebookScreen({ slug }: { slug: string }) {
               <input type="file" accept="image/*" className="sr-only" onChange={(e) => void onPhoto(e.target.files?.[0])} />
             </label>
             <button type="button" className="nu-btn nu-btn--secondary nu-btn--block" onClick={() => void recorder.toggle()}>
-              {recorder.recording ? 'Stop and read voice note' : 'Record voice note'}
+              {recorder.recording ? 'Stop recording' : 'Record voice note'}
             </button>
             <label className="nu-btn nu-btn--quiet nu-btn--block">
               Upload a WhatsApp voice note
@@ -234,8 +281,18 @@ export default function NotebookScreen({ slug }: { slug: string }) {
         </BottomSheet>
       )}
 
+      {deletingPage && (
+        <BottomSheet title={`Delete page ${deletingPage.number}?`} onClose={() => setDeletingPage(null)}>
+          <p className="small m-0 text-text-muted">Its lines come off your totals. You can snap the page again afterwards.</p>
+          <div className="nu-sheet__actions">
+            <button type="button" className="nu-btn nu-btn--danger nu-btn--block" onClick={() => void removePage()}>Delete page</button>
+            <button type="button" className="nu-btn nu-btn--quiet nu-btn--block" onClick={() => setDeletingPage(null)}>Keep it</button>
+          </div>
+        </BottomSheet>
+      )}
+
       {toast && (
-        <div className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-[calc(var(--column-max)-32px)]">
+        <div className={`fixed inset-x-4 z-50 mx-auto max-w-[calc(var(--column-max)-32px)] ${stage.kind === 'review' ? 'bottom-36' : 'bottom-4'}`}>
           <div className={`nu-toast ${toast.error ? 'nu-toast--error' : ''}`} role={toast.error ? 'alert' : 'status'}>
             {toast.text}
             <button type="button" onClick={() => setToast(null)}>Close</button>

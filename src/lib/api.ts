@@ -62,6 +62,9 @@ export const api = {
   deleteNotebook: (slug: string, ownerKey: string) =>
     call<{ deleted: true }>(`/api/notebooks/${encodeURIComponent(slug)}`, { method: 'DELETE' }, ownerKey),
 
+  deletePage: (slug: string, ownerKey: string, pageId: string) =>
+    call<{ deleted: true }>(`/api/notebooks/${encodeURIComponent(slug)}/pages/${encodeURIComponent(pageId)}`, { method: 'DELETE' }, ownerKey),
+
   readPage: (slug: string, ownerKey: string, file: File) => {
     const body = new FormData()
     body.append('file', file)
@@ -69,7 +72,7 @@ export const api = {
   },
 
   saveLines: (slug: string, ownerKey: string, pageId: string, lines: ConfirmedLine[]) =>
-    call<{ saved: number; totals: Totals }>(
+    call<{ pageId: string; saved: number; totals: Totals }>(
       `/api/notebooks/${encodeURIComponent(slug)}/pages/${pageId}/lines`,
       { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ lines }) },
       ownerKey,

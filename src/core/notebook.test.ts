@@ -4,6 +4,8 @@ import {
   CreateNotebookInput,
   hashOwnerKey,
   lagosDay,
+  looksLikeThousands,
+  timesThousand,
   makeSlug,
   newOwnerKey,
   sameHash,
@@ -109,5 +111,23 @@ describe('totalsOf and lagosDay', () => {
   it('uses Lagos time for the day boundary', () => {
     expect(lagosDay(new Date('2026-12-13T23:30:00Z'))).toBe('2026-12-14')
     expect(lagosDay(new Date('2026-12-13T22:30:00Z'))).toBe('2026-12-13')
+  })
+})
+
+describe('pages written in thousands', () => {
+  const k = (naira: number) => ({ amountKobo: naira * 100, unitPriceKobo: null })
+  it('spots a page read as tiny naira amounts (real page: Rentage 300, Rice 350, Egusi 107.50)', () => {
+    expect(looksLikeThousands([k(300), k(307), k(340), k(350), k(125), k(50), k(107.5), k(9)])).toBe(true)
+  })
+  it('leaves normal pages alone', () => {
+    expect(looksLikeThousands([k(7000), k(130000), k(7500), k(2500), k(22000)])).toBe(false)
+    expect(looksLikeThousands([k(200), k(500)])).toBe(false)
+    expect(looksLikeThousands([k(300), k(400), k(600), k(25000)])).toBe(false)
+  })
+  it('multiplies amounts and prices by 1,000', () => {
+    expect(timesThousand([{ amountKobo: 10_750, unitPriceKobo: null }, { amountKobo: 5_000, unitPriceKobo: 2_500 }])).toEqual([
+      { amountKobo: 10_750_000, unitPriceKobo: null },
+      { amountKobo: 5_000_000, unitPriceKobo: 2_500_000 },
+    ])
   })
 })

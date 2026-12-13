@@ -2,6 +2,15 @@
 
 Newest first. Each entry: date (Lagos time), what changed, why.
 
+## 2026-12-13, phone test fixes: preview, compact pages, thousands
+
+Mudi tested Day 1 on the deploy preview with two real pages (0.57 credits a read, team balance 156). Three findings, all fixed:
+- No pause between the camera and the AI. Now a photo goes to "Check your photo" first: turn it left or right (the turned image is what gets read), zoom full screen, retake, then "Read this page". Voice notes get a play-back step. A failed read keeps the photo on screen so it does not need snapping again. This also stops paying for blurred or sideways photos.
+- Too much scrolling. Every line took two ruled rows because Sale or Expense sat under each item. New `Ledger` component: one 44px ruled line per entry, grouped under Sales and Expenses with subtotals, unsure lines marked with a pencil "?" in the margin. The review screen has a sticky bar with the page total check and Save, and the photo is a thumbnail that opens full screen. Saved pages fold into cards, newest first, open one at a time, each with Delete page (new `DELETE /api/notebooks/:slug/pages/:pageId`).
+- An expenditure page written in thousands ("#350.000") was read as ₦350 and totalled ₦2,104 instead of ₦2,104,000. Cause: our own prompt said "#107.50 is 107.5". The prompt now explains the dot-thousands habit. As a deterministic safety net, `looksLikeThousands` spots pages whose amounts are implausibly small and the review offers "Multiply all by 1,000".
+- Tests: 58 (thousands check, page deletion, Lagos dates). Playwright at 360px covers preview, turn, zoom, retake, compact review, fixing Garri, the thousands fix, folded cards, delete page, voice preview, discard confirm.
+- Design system artifact still shows the older two-row EntryRow; to update with Ledger, PageCard, ActionBar and the photo preview.
+
 ## 2026-12-13, Day 1: the capture flow
 
 - Check read of the 22-line page after the money-fields fix: all 22 amounts read, 0 lines to check, ₦66,850, 0.66 credits. Open item closed.

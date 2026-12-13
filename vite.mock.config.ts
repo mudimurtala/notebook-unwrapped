@@ -28,6 +28,7 @@ function mockApi(): Plugin {
         if (parts.length === 2) response = await api.handleCreateNotebook(request, deps)
         else if (parts.length === 3) response = await api.handleNotebook(request, deps, parts[2])
         else if (parts.length === 4 && parts[3] === 'pages') response = await api.handleReadPage(request, deps, parts[2])
+        else if (parts.length === 5) response = await api.handleDeletePage(request, deps, parts[2], parts[4])
         else if (parts.length === 6 && parts[5] === 'lines') response = await api.handleSavePageLines(request, deps, parts[2], parts[4])
         else response = Response.json({ error: 'Not found' }, { status: 404 })
         res.statusCode = response.status

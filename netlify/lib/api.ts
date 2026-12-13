@@ -146,3 +146,14 @@ export async function handleSavePageLines(req: Request, deps: Deps, slug: string
   const saved = await repo.replacePageEntries(deps.db, owned.notebook.id, page.id, parsed.data.lines)
   return json({ pageId: page.id, saved: saved.length, totals: totalsOf(parsed.data.lines) })
 }
+
+export async function handleDeletePage(req: Request, deps: Deps, slug: string | undefined, pageId: string | undefined) {
+  if (req.method !== 'DELETE') return fail(405, 'Use DELETE.')
+  const owned = await ownedNotebook(req, deps, slug)
+  if ('error' in owned) return owned.error
+  if (!pageId || !/^[0-9a-f-]{36}$/i.test(pageId)) return fail(404, 'Page not found.')
+  const page = await repo.findPage(deps.db, owned.notebook.id, pageId)
+  if (!page) return fail(404, 'Page not found.')
+  await repo.deletePage(deps.db, owned.notebook.id, page.id)
+  return json({ deleted: true })
+}

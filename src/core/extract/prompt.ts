@@ -3,7 +3,7 @@
 
 export const READ_PAGE_PROMPT = `Read a Nigerian shop notebook page or trader's voice note into JSON matching the schema. Never invent lines or numbers. Every line must have price and amount: the number written, or null if that column is empty. Leave out other fields that are not written.
 
-Money: #, N, =N= and ₦ mean naira. "#107.50" or "#107-50" is 107.5. Drop commas. If the page is in another currency, say so in currency.
+Money: #, N, =N= and ₦ mean naira. Traders often mark thousands with a dot or dash: "#350.000", "#350-000" and "#2.500" are 350000 and 2500; on a page of thousands "#107.50" is 107500. Kobo are rare and almost no item costs under ₦100. Drop commas. If the page is in another currency, say so in currency.
 Line numbers: circled or numbered markers at the start of a line are not quantities.
 Quantities can sit in the item: "Rice (1bag)" qty 1 unit bag; "Indomitable 3" qty 3; "Biscuit 1dozen" qty 1 unit dozen; "1/2" is 0.5.
 Columns: read qty, price (unit price) and amount (line total) for every line. On a qty, price, amount table, copy all three numbers on each row. Ignore ticks and stock columns. If there are cost and sold price columns, the sold price is amount.

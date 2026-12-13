@@ -67,3 +67,23 @@ function encodeWav(samples: Float32Array, rate: number): Blob {
   }
   return new Blob([buffer], { type: 'audio/wav' })
 }
+
+/** Turns a photo by quarter turns (1 = 90° clockwise, -1 = 90° anticlockwise). What the trader sees is what gets read. */
+export async function rotateImage(file: File, quarterTurns: number, quality = 0.88): Promise<File> {
+  const turns = ((quarterTurns % 4) + 4) % 4
+  if (turns === 0) return file
+  const bitmap = await createImageBitmap(file)
+  const sideways = turns % 2 === 1
+  const canvas = document.createElement('canvas')
+  canvas.width = sideways ? bitmap.height : bitmap.width
+  canvas.height = sideways ? bitmap.width : bitmap.height
+  const ctx = canvas.getContext('2d')
+  if (!ctx) throw new Error('This phone cannot turn the photo.')
+  ctx.translate(canvas.width / 2, canvas.height / 2)
+  ctx.rotate((turns * Math.PI) / 2)
+  ctx.drawImage(bitmap, -bitmap.width / 2, -bitmap.height / 2)
+  bitmap.close()
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality))
+  if (!blob) throw new Error('This phone cannot turn the photo.')
+  return new File([blob], file.name, { type: 'image/jpeg' })
+}

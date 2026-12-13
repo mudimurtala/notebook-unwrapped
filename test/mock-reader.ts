@@ -16,6 +16,19 @@ const shoppingList = {
   ].map(([item, amount]) => ({ item, price: null, amount, kind: 'expense' })),
 }
 
+// The expenditure page from phone testing on Dec 13, as it was misread: thousands written "350.000" read as ₦350.
+const thousandsPage = {
+  type: 'expenses',
+  currency: 'NGN',
+  totals: [],
+  summary: 'Shop setup expenses.',
+  lines: [
+    ['Rentage (6mms)', 300], ['Counter', 307], ['Grinding Engine', 340], ['Rice', 350], ['Garri', 125], ['Pepper', 50],
+    ['Egusi', 107.5], ['Ogbono', 110], ['Crayfish', 110], ['Okazi', 14], ['Tiyae', 23], ['Baskets', 36], ['Salt', 56.5],
+    ['Selophine', 5], ['Maggi', 15], ['Matches', 26], ['Keys', 30], ['Transporting', 15], ['Onions', 9], ['Table', 50], ['Jerican for oil', 25],
+  ].map(([item, amount]) => ({ item, price: null, amount, kind: 'expense' })),
+}
+
 const hausaVoiceNote = {
   type: 'sales',
   currency: 'NGN',
@@ -24,9 +37,11 @@ const hausaVoiceNote = {
   lines: [{ item: 'Maggi', qty: 1, unit: 'carton', price: null, amount: 9500, kind: 'sale' }],
 }
 
+let photos = 0
+
 export const mockReader: PageReader = async ({ mimeType }) => {
   await new Promise((r) => setTimeout(r, 600))
-  const page = mimeType.startsWith('audio/') ? hausaVoiceNote : shoppingList
+  const page = mimeType.startsWith('audio/') ? hausaVoiceNote : photos++ % 2 === 0 ? shoppingList : thousandsPage
   return parseModelText(JSON.stringify(page), {
     model: 'mock',
     ms: 600,

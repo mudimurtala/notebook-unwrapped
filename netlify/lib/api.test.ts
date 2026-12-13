@@ -3,6 +3,7 @@ import { testDb } from '../../test/db'
 import type { Db } from '../../db/repo'
 import {
   handleCreateNotebook,
+  handleDeletePage,
   handleNotebook,
   handleReadPage,
   handleSavePageLines,
@@ -194,6 +195,24 @@ describe('delete', () => {
     expect((await handleNotebook(withKey('wrong', { method: 'DELETE' }), deps, nb.slug)).status).toBe(403)
     expect((await handleNotebook(withKey(nb.ownerKey, { method: 'DELETE' }), deps, nb.slug)).status).toBe(200)
     expect((await handleNotebook(withKey(nb.ownerKey), deps, nb.slug)).status).toBe(404)
+  })
+
+  it('deletes one page and its lines, leaving the rest', async () => {
+    const nb = await newNotebook()
+    const read = async () => (await body(await handleReadPage(withKey(nb.ownerKey, { method: 'POST', body: photo() }), deps, nb.slug))).pageId as string
+    const lines = JSON.stringify({ lines: [{ item: 'Rice', qty: 1, unit: null, unitPriceKobo: null, amountKobo: 100_000, kind: 'sale', entryDate: null }] })
+    const save = (id: string) => handleSavePageLines(withKey(nb.ownerKey, { method: 'PUT', body: lines }), deps, nb.slug, id)
+    const first = await read()
+    const second = await read()
+    await save(first)
+    await save(second)
+    expect((await handleDeletePage(withKey('wrong', { method: 'DELETE' }), deps, nb.slug, first)).status).toBe(403)
+    expect((await handleDeletePage(withKey(nb.ownerKey, { method: 'GET' }), deps, nb.slug, first)).status).toBe(405)
+    expect((await handleDeletePage(withKey(nb.ownerKey, { method: 'DELETE' }), deps, nb.slug, first)).status).toBe(200)
+    expect((await handleDeletePage(withKey(nb.ownerKey, { method: 'DELETE' }), deps, nb.slug, first)).status).toBe(404)
+    const view = await body(await handleNotebook(withKey(nb.ownerKey), deps, nb.slug))
+    expect(view.pages.map((p: { id: string }) => p.id)).toEqual([second])
+    expect(view.totals.salesKobo).toBe(100_000)
   })
 })
 

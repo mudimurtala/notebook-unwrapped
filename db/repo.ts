@@ -52,6 +52,12 @@ export async function findPage(db: Db, notebookId: string, pageId: string) {
   return row ?? null
 }
 
+/** Removes a page and its lines (lines first: the foreign key would only null them). */
+export async function deletePage(db: Db, notebookId: string, pageId: string) {
+  await db.delete(schema.entries).where(and(eq(schema.entries.notebookId, notebookId), eq(schema.entries.pageId, pageId)))
+  await db.delete(schema.pages).where(and(eq(schema.pages.notebookId, notebookId), eq(schema.pages.id, pageId)))
+}
+
 /** Saves the trader's confirmed lines for one page, replacing anything saved for it before. */
 export async function replacePageEntries(db: Db, notebookId: string, pageId: string, lines: NewEntry[]) {
   await db.delete(schema.entries).where(and(eq(schema.entries.notebookId, notebookId), eq(schema.entries.pageId, pageId)))

@@ -130,3 +130,23 @@ export function totalsOf(lines: { kind: 'sale' | 'expense'; amountKobo: number }
 export function lagosDay(now = new Date()): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Lagos' }).format(now)
 }
+
+/**
+ * True when a page's amounts look like they were written in thousands and read as naira
+ * ("350.000" read as ₦350). Most real lines in 2026 cost well over ₦1,000.
+ */
+export function looksLikeThousands(lines: { amountKobo: number }[]): boolean {
+  const amounts = lines.map((l) => l.amountKobo).filter((a) => a > 0).sort((a, b) => a - b)
+  if (amounts.length < 3) return false
+  const median = amounts[Math.floor(amounts.length / 2)]
+  return median < 1_000_00 && amounts[amounts.length - 1] < 10_000_00
+}
+
+/** Multiplies every amount and price by 1,000 (the trader's fix for a page written in thousands). */
+export function timesThousand<T extends { amountKobo: number; unitPriceKobo: number | null }>(lines: T[]): T[] {
+  return lines.map((l) => ({
+    ...l,
+    amountKobo: Math.round(l.amountKobo * 1000),
+    unitPriceKobo: l.unitPriceKobo === null ? null : Math.round(l.unitPriceKobo * 1000),
+  }))
+}
