@@ -1,4 +1,5 @@
 import { parseModelText, type PageReader } from '../netlify/lib/read-page'
+import type { StoryWriter } from '../netlify/lib/write-story'
 
 // A stand-in for the AI so the app can run and be tested without spending credits.
 // Photos return the real shopping list read (with the Garri misread); voice notes return the Hausa note.
@@ -48,4 +49,10 @@ export const mockReader: PageReader = async ({ mimeType }) => {
     usage: { input: 0, output: 0, thinking: 0 },
     estCredits: 0,
   })
+}
+
+// A stand-in story writer: returns nothing usable, so the app shows our own template words (free and predictable).
+export const mockWriter: StoryWriter = async ({ model }) => {
+  await new Promise((r) => setTimeout(r, 800))
+  return { ok: false, error: 'mock writer', model, estCredits: 0 }
 }

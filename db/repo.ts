@@ -1,6 +1,7 @@
-import { and, asc, eq, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, sql } from 'drizzle-orm'
 import type { PgAsyncDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core'
 import * as schema from './schema'
+import type { Facts, ItemTotal } from '../src/core/unwrap/facts'
 
 // Every database read and write the API needs, in one place. Functions take the db as an argument
 // so tests run the same code against an in-memory Postgres (PGlite) with our real migrations.
@@ -104,4 +105,94 @@ export async function addAiCredits(db: Db, day: string, credits: number) {
 export async function getAiUsage(db: Db, day: string) {
   const [row] = await db.select().from(schema.aiUsage).where(eq(schema.aiUsage.day, day)).limit(1)
   return row ?? { day, calls: 0, estCredits: 0 }
+}
+
+type Row = Record<string, unknown>
+const num = (v: unknown) => (v === null || v === undefined ? 0 : Number(v))
+const rowsOf = (r: unknown): Row[] => (Array.isArray(r) ? r : ((r as { rows?: Row[] }).rows ?? [])) as Row[]
+
+/**
+ * Every number in an unwrap, from SQL over confirmed lines only (ADR 0003). Items are grouped case-blind,
+ * and a line's day is the date written on its page, or the day it was saved in Lagos when the page had none.
+ */
+export async function unwrapFacts(db: Db, notebook: { id: string; shopName: string }): Promise<Facts> {
+  const id = notebook.id
+  const base = sql`notebook_id = ${id} AND confirmed`
+  const day = sql`coalesce(entry_date, (created_at AT TIME ZONE 'Africa/Lagos')::date)`
+
+  const [totals, top, often, biggest, busiest, span] = await Promise.all([
+    db.execute(sql`
+      SELECT
+        coalesce(sum(amount_kobo) FILTER (WHERE kind = 'sale'), 0) AS sales,
+        coalesce(sum(amount_kobo) FILTER (WHERE kind = 'expense'), 0) AS expenses,
+        count(*) FILTER (WHERE kind = 'sale') AS sales_lines,
+        count(*) AS lines,
+        count(DISTINCT page_id) AS pages,
+        count(DISTINCT lower(trim(item))) AS items
+      FROM entries WHERE ${base}`),
+    db.execute(sql`
+      SELECT kind, item, amount, times FROM (
+        SELECT kind, min(trim(item)) AS item, sum(amount_kobo) AS amount, count(*) AS times,
+          row_number() OVER (PARTITION BY kind ORDER BY sum(amount_kobo) DESC, min(trim(item))) AS rank
+        FROM entries WHERE ${base} GROUP BY kind, lower(trim(item))
+      ) ranked WHERE rank <= 3 ORDER BY kind, rank`),
+    db.execute(sql`
+      SELECT min(trim(item)) AS item, sum(amount_kobo) AS amount, count(*) AS times
+      FROM entries WHERE ${base} AND kind = 'sale'
+      GROUP BY lower(trim(item)) ORDER BY count(*) DESC, sum(amount_kobo) DESC LIMIT 1`),
+    db.execute(sql`
+      SELECT trim(item) AS item, amount_kobo AS amount FROM entries
+      WHERE ${base} AND kind = 'sale' ORDER BY amount_kobo DESC, position LIMIT 1`),
+    db.execute(sql`
+      SELECT ${day}::text AS day, sum(amount_kobo) AS amount FROM entries
+      WHERE ${base} AND kind = 'sale' GROUP BY 1 ORDER BY 2 DESC, 1 LIMIT 1`),
+    db.execute(sql`
+      SELECT count(DISTINCT ${day}) AS days, min(${day})::text AS first, max(${day})::text AS last
+      FROM entries WHERE ${base}`),
+  ])
+
+  const t = rowsOf(totals)[0] ?? {}
+  const item = (r: Row): ItemTotal => ({ item: String(r.item), amountKobo: num(r.amount), times: num(r.times) })
+  const topRows = rowsOf(top)
+  const o = rowsOf(often)[0]
+  const b = rowsOf(biggest)[0]
+  const d = rowsOf(busiest)[0]
+  const sp = rowsOf(span)[0] ?? {}
+
+  return {
+    shopName: notebook.shopName,
+    pages: num(t.pages),
+    lines: num(t.lines),
+    distinctItems: num(t.items),
+    salesKobo: num(t.sales),
+    expensesKobo: num(t.expenses),
+    salesLines: num(t.sales_lines),
+    topSales: topRows.filter((r) => r.kind === 'sale').map(item),
+    topExpenses: topRows.filter((r) => r.kind === 'expense').map(item),
+    mostOften: o ? item(o) : null,
+    biggestSale: b ? { item: String(b.item), amountKobo: num(b.amount) } : null,
+    busiestDay: d ? { date: String(d.day), salesKobo: num(d.amount) } : null,
+    days: num(sp.days),
+    firstDate: (sp.first as string | null) ?? null,
+    lastDate: (sp.last as string | null) ?? null,
+  }
+}
+
+/** The latest saved story for this notebook in this language, if any. */
+export async function latestReview(db: Db, notebookId: string, language: 'pidgin' | 'english') {
+  const [row] = await db
+    .select()
+    .from(schema.reviews)
+    .where(and(eq(schema.reviews.notebookId, notebookId), eq(schema.reviews.language, language)))
+    .orderBy(desc(schema.reviews.createdAt))
+    .limit(1)
+  return row ?? null
+}
+
+export async function saveReview(
+  db: Db,
+  input: { notebookId: string; language: 'pidgin' | 'english'; factsJson: unknown; storyJson: unknown; model: string | null },
+) {
+  const [row] = await db.insert(schema.reviews).values(input).returning()
+  return row
 }

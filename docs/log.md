@@ -2,6 +2,15 @@
 
 Newest first. Each entry: date (Lagos time), what changed, why.
 
+## 2026-12-13, Day 2: the unwrap
+
+- Facts by SQL on Netlify Database (`unwrapFacts`, six aggregates, tested against real migrations in PGlite). Story plan, figures and the trader personality in `src/core/unwrap` (ADR 0010). Words from Flash Lite, any caption with a digit replaced by our template; templates in Pidgin and English so the unwrap works with no AI at all.
+- `POST /api/notebooks/:slug/unwrap` with the daily cap and a per-language cache in `reviews`. A test caught the cache never hitting (jsonb reorders keys); `factsKey` now sorts keys.
+- Screens: "Unwrap my notebook" (gold, the only gold button) on the notebook once a page is saved. `/n/:slug/unwrap` shows an exercise book tied with a gold ribbon; tap and the ribbon slides off and the cover opens (the app's one orchestrated motion, skipped under reduced motion). Then full screen story slides: progress bars, tap right or left, hold to pause, auto advance off under reduced motion, Pidgin and English toggle on any slide. Last slide: a 1080 x 1920 share card drawn on canvas, shared through the phone's share sheet (WhatsApp Status) or saved where file sharing is missing.
+- Sample notebook for judges at `/sample` and from "See it first" on the home screen: Mama Bisi Provisions, 30 lines over 7 pages, generated through the real SQL by `test/sample.test.ts`.
+- Tests: 76 unit and integration. Playwright at 360px: sample unwrap through all ten slides, back, language switch mid-story, share card size and download, auto advance, a real notebook unwrapped in the language chosen at creation, reduced motion. Screens checked with the real fonts.
+- To watch: the client bundle is 110 kB gzipped, much of it zod pulled in by small helpers. Trim on Day 4 if time allows.
+
 ## 2026-12-13, pages on their own screen, menus, faster tests
 
 Mudi's second phone test: the preview, compact rows and thousands fix all worked (page 2 re-read came back in thousands with one line to check). Two more requests, both done:

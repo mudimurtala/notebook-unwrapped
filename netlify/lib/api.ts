@@ -13,11 +13,14 @@ import {
 import * as repo from '../../db/repo'
 import { fail, json, readJson, readUpload } from './http'
 import type { PageReader } from './read-page'
+import type { StoryWriter } from './write-story'
+import { factsKey, type Facts } from '../../src/core/unwrap/facts'
+import { buildStory, type Story } from '../../src/core/unwrap/story'
 
 // Request handlers for the notebook API. Functions in netlify/functions are one-line wrappers around these,
 // so tests can call them with a test database and a fake reader.
 
-export type Deps = { db: repo.Db; read: PageReader; now: () => Date; dailyCap: number }
+export type Deps = { db: repo.Db; read: PageReader; write: StoryWriter; now: () => Date; dailyCap: number }
 
 export const OWNER_HEADER = 'x-owner-key'
 
@@ -156,4 +159,39 @@ export async function handleDeletePage(req: Request, deps: Deps, slug: string | 
   if (!page) return fail(404, 'Page not found.')
   await repo.deletePage(deps.db, owned.notebook.id, page.id)
   return json({ deleted: true })
+}
+
+/**
+ * POST /api/notebooks/:slug/unwrap {language}. Numbers from SQL, words from the model (ADR 0003).
+ * The same facts in the same language return the saved story: no second AI call (ADR 0007).
+ * Over the daily cap, or if the model fails, the story uses our own words instead of failing.
+ */
+export async function handleUnwrap(req: Request, deps: Deps, slug: string | undefined) {
+  if (req.method !== 'POST') return fail(405, 'Use POST.')
+  const owned = await ownedNotebook(req, deps, slug)
+  if ('error' in owned) return owned.error
+  const body = (await readJson(req)) as { language?: unknown } | null
+  const language = body?.language === 'english' ? 'english' : body?.language === 'pidgin' ? 'pidgin' : owned.notebook.language
+
+  const facts = await repo.unwrapFacts(deps.db, owned.notebook)
+  if (facts.lines === 0) return fail(400, 'Save at least one page before you unwrap.', { code: 'empty' })
+
+  const saved = await repo.latestReview(deps.db, owned.notebook.id, language)
+  if (saved && factsKey(saved.factsJson as Facts) === factsKey(facts)) {
+    return json({ facts, story: saved.storyJson as Story, cached: true })
+  }
+
+  let story: Story
+  let model: string | null = null
+  const slot = await repo.reserveAiCall(deps.db, lagosDay(deps.now()), deps.dailyCap)
+  if (!slot.allowed) {
+    story = buildStory(facts, language, null)
+  } else {
+    const result = await deps.write({ facts, language, model: AI_MODELS.main })
+    if (result.estCredits) await repo.addAiCredits(deps.db, lagosDay(deps.now()), result.estCredits)
+    story = buildStory(facts, language, result.ok ? result.written : null)
+    model = result.ok ? result.model : null
+  }
+  await repo.saveReview(deps.db, { notebookId: owned.notebook.id, language, factsJson: facts, storyJson: story, model })
+  return json({ facts, story, cached: false })
 }

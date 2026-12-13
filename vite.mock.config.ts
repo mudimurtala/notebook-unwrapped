@@ -10,8 +10,8 @@ function mockApi(): Plugin {
     async configureServer(server) {
       const { testDb } = await server.ssrLoadModule('/test/db.ts')
       const api = await server.ssrLoadModule('/netlify/lib/api.ts')
-      const { mockReader } = await server.ssrLoadModule('/test/mock-reader.ts')
-      const deps = { db: await testDb(), read: mockReader, now: () => new Date(), dailyCap: 25 }
+      const { mockReader, mockWriter } = await server.ssrLoadModule('/test/mock-reader.ts')
+      const deps = { db: await testDb(), read: mockReader, write: mockWriter, now: () => new Date(), dailyCap: 25 }
 
       server.middlewares.use(async (req, res, next) => {
         const url = new URL(req.url ?? '/', 'http://localhost')
@@ -28,6 +28,7 @@ function mockApi(): Plugin {
         if (parts.length === 2) response = await api.handleCreateNotebook(request, deps)
         else if (parts.length === 3) response = await api.handleNotebook(request, deps, parts[2])
         else if (parts.length === 4 && parts[3] === 'pages') response = await api.handleReadPage(request, deps, parts[2])
+        else if (parts.length === 4 && parts[3] === 'unwrap') response = await api.handleUnwrap(request, deps, parts[2])
         else if (parts.length === 5) response = await api.handleDeletePage(request, deps, parts[2], parts[4])
         else if (parts.length === 6 && parts[5] === 'lines') response = await api.handleSavePageLines(request, deps, parts[2], parts[4])
         else response = Response.json({ error: 'Not found' }, { status: 404 })

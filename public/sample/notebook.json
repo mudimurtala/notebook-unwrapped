@@ -1,0 +1,254 @@
+{
+  "shopName": "Mama Bisi Provisions",
+  "facts": {
+    "shopName": "Mama Bisi Provisions",
+    "pages": 7,
+    "lines": 30,
+    "distinctItems": 15,
+    "salesKobo": 51910000,
+    "expensesKobo": 35900000,
+    "salesLines": 24,
+    "topSales": [
+      {
+        "item": "Rice",
+        "amountKobo": 27300000,
+        "times": 3
+      },
+      {
+        "item": "Maggi",
+        "amountKobo": 5700000,
+        "times": 5
+      },
+      {
+        "item": "Semovita",
+        "amountKobo": 4800000,
+        "times": 2
+      }
+    ],
+    "topExpenses": [
+      {
+        "item": "Restock, Ipata market",
+        "amountKobo": 31000000,
+        "times": 1
+      },
+      {
+        "item": "Shop rent, December",
+        "amountKobo": 3500000,
+        "times": 1
+      },
+      {
+        "item": "Light bill",
+        "amountKobo": 600000,
+        "times": 1
+      }
+    ],
+    "mostOften": {
+      "item": "Maggi",
+      "amountKobo": 5700000,
+      "times": 5
+    },
+    "biggestSale": {
+      "item": "Rice",
+      "amountKobo": 15600000
+    },
+    "busiestDay": {
+      "date": "2026-12-04",
+      "salesKobo": 19550000
+    },
+    "days": 6,
+    "firstDate": "2026-12-01",
+    "lastDate": "2026-12-06"
+  },
+  "stories": {
+    "pidgin": {
+      "language": "pidgin",
+      "slides": [
+        {
+          "id": "opening",
+          "headline": "Your notebook don open!",
+          "line": "We don count every line wey you write. Make we show you how your market take go.",
+          "figure": {
+            "value": "30 lines",
+            "label": "from 7 pages for your notebook"
+          }
+        },
+        {
+          "id": "sales_total",
+          "headline": "Na this much you sell",
+          "line": "Every naira wey enter this notebook, we add am together.",
+          "figure": {
+            "value": "₦519,100",
+            "label": "na wetin you sell"
+          }
+        },
+        {
+          "id": "top_item",
+          "headline": "Rice carry your shop for head",
+          "line": "Na im bring the most money. Customers no fit do without am.",
+          "figure": {
+            "value": "Rice",
+            "label": "₦273,000 enter from am"
+          }
+        },
+        {
+          "id": "most_often",
+          "headline": "Maggi no dey rest",
+          "line": "Na im people buy pass. E dey comot for shelf every time.",
+          "figure": {
+            "value": "Maggi",
+            "label": "5 times for notebook"
+          }
+        },
+        {
+          "id": "biggest_sale",
+          "headline": "Your biggest sale for one line",
+          "line": "One customer, one line, big money. E sweet you, abi?",
+          "figure": {
+            "value": "₦156,000",
+            "label": "Rice"
+          }
+        },
+        {
+          "id": "busiest_day",
+          "headline": "This day, market hot!",
+          "line": "Na this day you sell pass for the whole notebook.",
+          "figure": {
+            "value": "Fri 4 Dec",
+            "label": "₦195,500 for one day"
+          }
+        },
+        {
+          "id": "expenses",
+          "headline": "Wetin you spend for shop",
+          "line": "Stock no dey cheap, but na im dey keep shop alive.",
+          "figure": {
+            "value": "₦359,000",
+            "label": "the biggest one na Restock, Ipata market"
+          }
+        },
+        {
+          "id": "net",
+          "headline": "Wetin remain for your hand",
+          "line": "Sales minus expenses. Hold am well, no let am waka.",
+          "figure": {
+            "value": "₦160,100",
+            "label": "wey remain for hand"
+          }
+        },
+        {
+          "id": "personality",
+          "headline": "You be Steady Hand",
+          "line": "Customers sabi your shop. Dem dey come back again and again for the same thing.",
+          "figure": null
+        },
+        {
+          "id": "closing",
+          "headline": "Your notebook, unwrapped",
+          "line": "Share am for your Status make your people see as you dey hustle.",
+          "figure": null
+        }
+      ],
+      "personality": {
+        "id": "steady_hand",
+        "name": "Steady Hand",
+        "line": "Customers sabi your shop. Dem dey come back again and again for the same thing."
+      },
+      "source": "template"
+    },
+    "english": {
+      "language": "english",
+      "slides": [
+        {
+          "id": "opening",
+          "headline": "Your notebook is open!",
+          "line": "We counted every line you wrote. Here is how your market went.",
+          "figure": {
+            "value": "30 lines",
+            "label": "from 7 pages of your notebook"
+          }
+        },
+        {
+          "id": "sales_total",
+          "headline": "This is what you sold",
+          "line": "Every naira written in this notebook, added up.",
+          "figure": {
+            "value": "₦519,100",
+            "label": "in sales"
+          }
+        },
+        {
+          "id": "top_item",
+          "headline": "Rice carried your shop",
+          "line": "It brought in the most money. Your customers cannot do without it.",
+          "figure": {
+            "value": "Rice",
+            "label": "₦273,000 came from it"
+          }
+        },
+        {
+          "id": "most_often",
+          "headline": "Maggi never rests",
+          "line": "People bought it more often than anything else.",
+          "figure": {
+            "value": "Maggi",
+            "label": "written 5 times"
+          }
+        },
+        {
+          "id": "biggest_sale",
+          "headline": "Your biggest single sale",
+          "line": "One line, one customer, serious money.",
+          "figure": {
+            "value": "₦156,000",
+            "label": "Rice"
+          }
+        },
+        {
+          "id": "busiest_day",
+          "headline": "Your busiest day",
+          "line": "No other day in this notebook came close.",
+          "figure": {
+            "value": "Fri 4 Dec",
+            "label": "₦195,500 in one day"
+          }
+        },
+        {
+          "id": "expenses",
+          "headline": "What you spent on the shop",
+          "line": "Stock is not cheap, but it keeps the shop alive.",
+          "figure": {
+            "value": "₦359,000",
+            "label": "the biggest was Restock, Ipata market"
+          }
+        },
+        {
+          "id": "net",
+          "headline": "What stayed in your hand",
+          "line": "Sales minus expenses. Guard it well.",
+          "figure": {
+            "value": "₦160,100",
+            "label": "left after expenses"
+          }
+        },
+        {
+          "id": "personality",
+          "headline": "You are The Steady Hand",
+          "line": "Customers know your shop. They keep coming back for the same thing.",
+          "figure": null
+        },
+        {
+          "id": "closing",
+          "headline": "Your notebook, unwrapped",
+          "line": "Share it on your Status and let your people see the hustle.",
+          "figure": null
+        }
+      ],
+      "personality": {
+        "id": "steady_hand",
+        "name": "The Steady Hand",
+        "line": "Customers know your shop. They keep coming back for the same thing."
+      },
+      "source": "template"
+    }
+  }
+}

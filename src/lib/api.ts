@@ -1,4 +1,6 @@
 import type { ConfirmedLine, DraftLine, StoryLanguage, Totals } from '../core/notebook'
+import type { Facts } from '../core/unwrap/facts'
+import type { Story } from '../core/unwrap/story'
 
 // Typed calls to the notebook API. Errors carry the server's plain-language message.
 
@@ -49,6 +51,8 @@ export type PageReadingView = {
   readsLeftToday: number
 }
 
+export type UnwrapView = { facts: Facts; story: Story; cached: boolean }
+
 export const api = {
   createNotebook: (shopName: string, language: StoryLanguage) =>
     call<{ slug: string; shopName: string; ownerKey: string }>('/api/notebooks', {
@@ -61,6 +65,9 @@ export const api = {
 
   deleteNotebook: (slug: string, ownerKey: string) =>
     call<{ deleted: true }>(`/api/notebooks/${encodeURIComponent(slug)}`, { method: 'DELETE' }, ownerKey),
+
+  unwrap: (slug: string, ownerKey: string, language?: 'pidgin' | 'english') =>
+    call<UnwrapView>(`/api/notebooks/${encodeURIComponent(slug)}/unwrap`, { method: 'POST', body: JSON.stringify({ language }), headers: { 'content-type': 'application/json' } }, ownerKey),
 
   deletePage: (slug: string, ownerKey: string, pageId: string) =>
     call<{ deleted: true }>(`/api/notebooks/${encodeURIComponent(slug)}/pages/${encodeURIComponent(pageId)}`, { method: 'DELETE' }, ownerKey),

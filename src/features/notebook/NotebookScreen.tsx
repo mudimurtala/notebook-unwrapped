@@ -237,6 +237,11 @@ export default function NotebookScreen({ slug, pageId }: { slug: string; pageId?
             <button type="button" className="nu-btn nu-btn--primary nu-btn--block" onClick={() => setSheet('add')} disabled={view.readsLeftToday === 0}>
               Add a page
             </button>
+            {view.pages.length > 0 && (
+              <button type="button" className="nu-btn nu-btn--unwrap nu-btn--block" onClick={() => navigate(`/n/${slug}/unwrap`)}>
+                Unwrap my notebook
+              </button>
+            )}
             {view.readsLeftToday <= 5 && (
               <p className="small m-0 text-center text-text-muted">
                 {view.readsLeftToday === 0 ? "Today's free reading limit is reached. Try again tomorrow." : `${view.readsLeftToday} free reads left today.`}

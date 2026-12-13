@@ -33,6 +33,14 @@ export default function HomeScreen() {
         <p className="body m-0 mt-2 text-text-muted">Snap your sales notebook. Get your year unwrapped.</p>
       </header>
 
+      <section className="nu-sample mb-8" aria-labelledby="sample-title">
+        <div className="min-w-0">
+          <h2 id="sample-title" className="nu-sample__title">See it first</h2>
+          <p className="nu-sample__text">Unwrap Mama Bisi's sample notebook. No photo needed.</p>
+        </div>
+        <button type="button" className="nu-btn nu-btn--unwrap" onClick={() => navigate('/sample')}>Unwrap</button>
+      </section>
+
       {mine.length > 0 && (
         <section className="mb-8 grid gap-3" aria-labelledby="mine-title">
           <h2 id="mine-title" className="title-2 m-0">Your notebooks</h2>

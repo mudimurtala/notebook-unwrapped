@@ -7,10 +7,12 @@ import {
   handleNotebook,
   handleReadPage,
   handleSavePageLines,
+  handleUnwrap,
   OWNER_HEADER,
   type Deps,
 } from './api'
 import { parseModelText, type PageReader } from './read-page'
+import type { StoryWriter } from './write-story'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const body = (r: Response): Promise<any> => r.json()
@@ -33,11 +35,23 @@ const meta = { model: 'gemini-3.5-flash-lite', ms: 10, usage: { input: 2000, out
 const goodReader: PageReader = async () => parseModelText(shoppingListText, meta)
 const brokenReader: PageReader = async () => parseModelText('not json', meta)
 
+let writes = 0
+const goodWriter: StoryWriter = async ({ model }) => {
+  writes++
+  return {
+    ok: true,
+    model,
+    estCredits: 0.2,
+    written: { captions: [{ id: 'opening', headline: 'Notebook don open!', line: 'Make we see wetin happen.' }, { id: 'sales_total', headline: 'You sell 5 million', line: 'x' }], personality_line: 'You dey stock up well well.' },
+  }
+}
+
 let db: Db
 let deps: Deps
 beforeEach(async () => {
   db = await testDb()
-  deps = { db, read: goodReader, now: () => new Date('2026-12-13T10:00:00Z'), dailyCap: 3 }
+  writes = 0
+  deps = { db, read: goodReader, write: goodWriter, now: () => new Date('2026-12-13T10:00:00Z'), dailyCap: 3 }
 })
 
 const post = (body: unknown) =>
@@ -221,5 +235,73 @@ describe('parseModelText', () => {
     expect(parseModelText('nope', meta)).toMatchObject({ ok: false, error: 'The model did not return JSON.' })
     const missingMoney = JSON.stringify({ type: 'sales', currency: 'NGN', summary: 'x', lines: [{ item: 'Rice', kind: 'sale' }] })
     expect(parseModelText(missingMoney, meta)).toMatchObject({ ok: false, error: 'The model reply did not match the schema.' })
+  })
+})
+
+describe('unwrap', () => {
+  const unwrap = (key: string, slug: string, language?: string) =>
+    handleUnwrap(withKey(key, { method: 'POST', body: JSON.stringify({ language }) }), deps, slug)
+
+  async function notebookWithShoppingList() {
+    const nb = await newNotebook()
+    const read = await body(await handleReadPage(withKey(nb.ownerKey, { method: 'POST', body: photo() }), deps, nb.slug))
+    const lines = read.drafts.map(({ key: _k, confidence: _c, note: _n, ...l }: Record<string, unknown>) => l)
+    await handleSavePageLines(withKey(nb.ownerKey, { method: 'PUT', body: JSON.stringify({ lines }) }), deps, nb.slug, read.pageId)
+    return nb
+  }
+
+  it('refuses an empty notebook and other phones', async () => {
+    const nb = await newNotebook()
+    const res = await unwrap(nb.ownerKey, nb.slug)
+    expect(res.status).toBe(400)
+    expect((await body(res)).code).toBe('empty')
+    expect((await unwrap('wrong', nb.slug)).status).toBe(403)
+  })
+
+  it('builds facts from SQL, uses the model for words, and caches the story', async () => {
+    const nb = await notebookWithShoppingList()
+    const first = await body(await unwrap(nb.ownerKey, nb.slug, 'pidgin'))
+    expect(first.cached).toBe(false)
+    expect(first.facts.expensesKobo).toBe(13_350_000) // the 21 lines as read, Garri still at 19,000
+    expect(first.facts.salesKobo).toBe(0)
+    expect(first.story.language).toBe('pidgin')
+    expect(first.story.slides[0].headline).toBe('Notebook don open!')
+    // a caption with a number in it is replaced by our own words; sales_total is not in the plan anyway
+    expect(first.story.slides.map((s: { id: string }) => s.id)).toEqual(['opening', 'expenses', 'personality', 'closing'])
+    expect(first.story.personality.name).toBe('Market General')
+    expect(writes).toBe(1)
+
+    const again = await body(await unwrap(nb.ownerKey, nb.slug, 'pidgin'))
+    expect(again.cached).toBe(true)
+    expect(writes).toBe(1)
+
+    // another language is another story; still cached after that
+    expect((await body(await unwrap(nb.ownerKey, nb.slug, 'english'))).cached).toBe(false)
+    expect(writes).toBe(2)
+  })
+
+  it('writes a fresh story when the notebook changes', async () => {
+    const nb = await notebookWithShoppingList()
+    await unwrap(nb.ownerKey, nb.slug, 'english')
+    const read = await body(await handleReadPage(withKey(nb.ownerKey, { method: 'POST', body: photo() }), deps, nb.slug))
+    const line = { item: 'Rice', qty: 1, unit: 'bag', unitPriceKobo: null, amountKobo: 7_000_000, kind: 'sale', entryDate: null }
+    await handleSavePageLines(withKey(nb.ownerKey, { method: 'PUT', body: JSON.stringify({ lines: [line] }) }), deps, nb.slug, read.pageId)
+    const next = await body(await unwrap(nb.ownerKey, nb.slug, 'english'))
+    expect(next.cached).toBe(false)
+    expect(next.facts.salesKobo).toBe(7_000_000)
+  })
+
+  it('still unwraps with our own words when the model fails or the cap is reached', async () => {
+    const nb = await notebookWithShoppingList()
+    deps.write = async ({ model }) => ({ ok: false, error: 'boom', model, estCredits: null })
+    const failed = await body(await unwrap(nb.ownerKey, nb.slug, 'english'))
+    expect(failed.story.source).toBe('template')
+    expect(failed.story.slides[0].headline).toBe('Your notebook is open!')
+
+    deps.dailyCap = 0
+    deps.write = goodWriter
+    const capped = await body(await unwrap(nb.ownerKey, nb.slug, 'pidgin'))
+    expect(capped.story.source).toBe('template')
+    expect(writes).toBe(0)
   })
 })
