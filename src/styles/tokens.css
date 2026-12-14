@@ -1,6 +1,7 @@
 /* Notebook Unwrapped design tokens. Mirrors the design system: https://claude.ai/artifact/ShKjfxBWG4fKSq5DPo58Mt */
 :root, [data-theme="day"] {
-  --paper: #f8f9f4;
+  /* Kraft desk: warm like a market table, so the white notebook pages stand out (Dec 14 redesign). */
+  --paper: #eadfca;
   --paper-raised: #ffffff;
   --rule: #b9cdeb;
   --margin: #d94a4f;
@@ -17,7 +18,7 @@
   --confirmed: var(--cover);
   --danger: #b3261e;
   --scrim: rgba(28,31,38,0.48);
-  --shadow-page: 0 1px 0 #dfe3d6, 0 10px 24px -14px rgba(30,58,158,0.35);
+  --shadow-page: 0 1px 0 rgba(120,90,40,0.18), 0 10px 24px -12px rgba(80,55,20,0.45);
   --shadow-sheet: 0 -8px 32px -12px rgba(28,31,38,0.28);
 }
 [data-theme="night"] {

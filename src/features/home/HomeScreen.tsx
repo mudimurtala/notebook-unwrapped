@@ -1,88 +1,99 @@
-import { useState, type FormEvent } from 'react'
-import type { StoryLanguage } from '../../core/notebook'
-import { api } from '../../lib/api'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { navigate } from '../../lib/router'
-import { saveNotebook, savedNotebooks } from '../../lib/store'
+import { savedNotebooks } from '../../lib/store'
+import { StartSheet } from './StartSheet'
 
+type Theme = 'day' | 'night'
+const currentTheme = (): Theme => (document.documentElement.getAttribute('data-theme') === 'night' ? 'night' : 'day')
+
+/**
+ * The first screen: a real notebook page next to the story it becomes, so the value is clear in one look
+ * (research: show, do not tell). Everything fits a 360 x 640 phone view without scrolling.
+ */
 export default function HomeScreen() {
-  const [shopName, setShopName] = useState('')
-  const [language, setLanguage] = useState<StoryLanguage>('pidgin')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [starting, setStarting] = useState(false)
+  const [theme, setTheme] = useState<Theme>(currentTheme)
   const mine = savedNotebooks()
+  const stage = useRef<HTMLDivElement>(null)
 
-  async function create(e: FormEvent) {
-    e.preventDefault()
-    if (busy) return
-    setBusy(true)
-    setError(null)
+  // Scale the before and after demo to whatever height is left, so the screen never needs to scroll.
+  useLayoutEffect(() => {
+    const el = stage.current
+    if (!el) return
+    const fit = () => el.style.setProperty('--demo-scale', String(Math.min(el.clientWidth / 324, el.clientHeight / 300, 1.35)))
+    fit()
+    const ro = new ResizeObserver(fit)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
+  function toggleTheme() {
+    const next: Theme = theme === 'day' ? 'night' : 'day'
+    document.documentElement.setAttribute('data-theme', next)
     try {
-      const nb = await api.createNotebook(shopName, language)
-      saveNotebook({ slug: nb.slug, shopName: nb.shopName, ownerKey: nb.ownerKey, createdAt: new Date().toISOString() })
-      navigate(`/n/${nb.slug}`)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : String(err))
-      setBusy(false)
+      localStorage.setItem('nu-theme', next)
+    } catch {
+      // Storage off: the choice lasts for this visit.
     }
+    setTheme(next)
   }
 
   return (
-    <main className="mx-auto min-h-dvh max-w-[var(--column-max)] bg-paper px-4 pb-12">
-      <header className="pt-12 pb-8">
-        <h1 className="title-1 m-0 text-text">Notebook Unwrapped</h1>
-        <p className="body m-0 mt-2 text-text-muted">Snap your sales notebook. Get your year unwrapped.</p>
+    <main className="nu-home">
+      <header className="nu-home__brand">
+        <span>📒 Notebook Unwrapped</span>
+        <button type="button" className="nu-iconbtn" style={{ width: 40, height: 40, fontSize: 20 }} aria-label={theme === 'day' ? 'Switch to night mode' : 'Switch to day mode'} onClick={toggleTheme}>
+          {theme === 'day' ? '🌙' : '☀️'}
+        </button>
       </header>
 
-      <section className="nu-sample mb-8" aria-labelledby="sample-title">
-        <div className="min-w-0">
-          <h2 id="sample-title" className="nu-sample__title">See it first</h2>
-          <p className="nu-sample__text">Unwrap Mama Bisi's sample notebook. No photo needed.</p>
-          <button type="button" className="nu-sample__link" onClick={() => navigate('/sample/ask')}>Or ask it a question</button>
+      <div className="nu-home__stage" ref={stage} aria-hidden="true">
+        <div className="nu-demo">
+        <div className="nu-demo-page">
+          <b>Tue 2 Dec</b>
+          <span>Rice 1 bag 78,000</span>
+          <span>Maggi 1 ctn 9,500</span>
+          <span>Indomie 13,500</span>
+          <span>Peak ×6 7,200</span>
+          <span>Eggs 1 crate 5,500</span>
+          <span>Sugar 2 pk 3,600</span>
         </div>
-        <button type="button" className="nu-btn nu-btn--unwrap" onClick={() => navigate('/sample')}>Unwrap</button>
-      </section>
+        <div className="nu-demo-story">
+          <div className="nu-demo-story__bars"><i /><i /><i /><i /><i /></div>
+          <div className="nu-demo-card"><small>Notebook recharge</small><div>₦519,100</div></div>
+          <h3>Na this much you sell</h3>
+          <p>Every naira wey enter this notebook.</p>
+          <span className="nu-demo-story__stk" style={{ right: '5%', top: '6%' }}>🍲</span>
+          <span className="nu-demo-story__stk" style={{ left: '6%', bottom: '4%' }}>🍚</span>
+        </div>
+        </div>
+      </div>
+
+      <h1 className="nu-home__title">Your biro notebook, <em>unwrapped.</em></h1>
+      <p className="nu-home__sub">Snap a page or send a voice note. Check the lines. Get your year in Pidgin or English.</p>
 
       {mine.length > 0 && (
-        <section className="mb-8 grid gap-3" aria-labelledby="mine-title">
-          <h2 id="mine-title" className="title-2 m-0">Your notebooks</h2>
+        <nav className="nu-home__mine" aria-label="Your notebooks">
           {mine.map((n) => (
-            <button key={n.slug} type="button" className="nu-page text-left" style={{ minHeight: 0, padding: '16px 16px 16px 52px', backgroundImage: 'none' }} onClick={() => navigate(`/n/${n.slug}`)}>
-              <span className="nu-ink block" style={{ fontSize: 22, lineHeight: '28px' }}>{n.shopName}</span>
-              <span className="small text-text-muted">Open notebook</span>
+            <button key={n.slug} type="button" className="nu-home__nb" onClick={() => navigate(`/n/${n.slug}`)}>
+              <b>{n.shopName}</b>
+              <span>Open notebook ›</span>
             </button>
           ))}
-        </section>
+        </nav>
       )}
 
-      <form className="nu-page grid gap-6" style={{ minHeight: 0 }} onSubmit={create} aria-labelledby="new-title">
-        <h2 id="new-title" className="title-2 m-0">{mine.length ? 'Start another notebook' : 'Start your notebook'}</h2>
-        <label className="nu-field">
-          <span className="nu-field__label">Shop name</span>
-          <input
-            className="nu-field__input"
-            value={shopName}
-            onChange={(e) => setShopName(e.target.value)}
-            placeholder="Baba Tunde Spare Parts"
-            autoComplete="organization"
-            maxLength={60}
-            required
-            minLength={2}
-          />
-          <span className="nu-field__help">This shows on your story and share card.</span>
-        </label>
-        <div className="grid gap-2">
-          <span className="nu-field__label">Story language</span>
-          <div className="nu-toggle justify-self-start" role="group" aria-label="Story language">
-            <button type="button" aria-pressed={language === 'pidgin'} onClick={() => setLanguage('pidgin')}>Pidgin</button>
-            <button type="button" aria-pressed={language === 'english'} onClick={() => setLanguage('english')}>English</button>
-          </div>
-        </div>
-        {error && <p className="small m-0 text-danger" role="alert">{error}</p>}
-        <button type="submit" className="nu-btn nu-btn--primary nu-btn--block" disabled={busy || shopName.trim().length < 2}>
-          {busy ? 'Creating…' : 'Create notebook'}
+      <div className="nu-home__cta">
+        <button type="button" className="nu-btn nu-btn--primary nu-btn--block nu-btn--hero" onClick={() => setStarting(true)}>
+          📸 {mine.length ? 'Start another notebook' : 'Start my notebook'}
         </button>
-        <p className="small m-0 text-text-muted">No sign up. This phone keeps the key to your notebook.</p>
-      </form>
+        <div className="nu-home__pair">
+          <button type="button" className="nu-btn" onClick={() => navigate('/sample')}>🎁 Unwrap sample</button>
+          <button type="button" className="nu-btn" onClick={() => navigate('/sample/ask')}>💬 Ask sample</button>
+        </div>
+      </div>
+
+      {starting && <StartSheet onClose={() => setStarting(false)} />}
     </main>
   )
 }

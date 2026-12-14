@@ -6,7 +6,8 @@ export function BottomSheet({ title, onClose, children }: { title: string; onClo
 
   useEffect(() => {
     const previous = document.activeElement as HTMLElement | null
-    panel.current?.focus()
+    // Keep focus where a field inside the sheet put it (autoFocus); otherwise move it into the sheet.
+    if (!panel.current?.contains(document.activeElement)) panel.current?.focus()
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     window.addEventListener('keydown', onKey)
     document.body.style.overflow = 'hidden'

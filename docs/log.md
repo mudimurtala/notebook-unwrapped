@@ -2,6 +2,14 @@
 
 Newest first. Each entry: date (Lagos time), what changed, why.
 
+## 2026-12-14, a first screen that shows, and a kraft desk
+
+Mudi asked for a more captivating first screen that fits without scrolling, sample buttons people notice, a shop name field that stands out, and a light mode where the background is not the same white as the notebook pages. Research (2026 onboarding write-ups, Nigerian fintech UX reviews) pointed to a value preview on the first screen and to keeping it uncluttered. Three concepts were mocked at his phone's real visible area (360 x 640 with Chrome's bars); he chose B, "Before and after", the exercise book label sheet and the kraft desk.
+- Home: a handwritten page ("Rice 1 bag 78,000…", one line highlighted as if being read) beside the unwrap story it becomes, "Your biro notebook, unwrapped.", one main button and two equal sample buttons. The demo is drawn at 324 x 300 and scaled to the space left, so it fits 360 x 560 up to tall phones with no scroll. Returning traders get their notebooks as a row of cards. A day and night switch, remembered on the phone.
+- Start sheet: the shop name is written on an exercise book label (red margin, biro handwriting, greyed example), language cards with a sample phrase each, "Open my notebook".
+- Day theme paper is now kraft (#eadfca) with a faint fibre grain, and warmer page shadows, so white pages stand out on every screen.
+- Caught before hand-over: the demo text rendered at 0px because container query units did not apply to text inside the absolutely placed cards in this Chromium (switched to a fixed drawing scaled by a ResizeObserver); the bottom sheet stole focus from the name field (it now keeps focus that is already inside it). Browser test checks no scroll at 360 x 640, 360 x 560 and 390 x 844 in both themes, the sheet, a returning trader, the sample buttons and the theme switch.
+
 ## 2026-12-14, Day 3: Ask your notebook, llms.txt, cache headers
 
 - Ask your notebook (ADR 0011): six fixed SQL queries, our own Pidgin and English rules first, Flash Lite only to pick a call from the menu when the rules are unsure. `POST /api/notebooks/:slug/ask`. Screen at `/n/:slug/ask` (from the notebook) and `/sample/ask` (from the home screen and the sample unwrap's last slide): tappable questions, chat bubbles, answer cards on notebook paper with the big number in biro blue, item pictures and a "how I counted" line.
