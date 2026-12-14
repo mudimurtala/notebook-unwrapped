@@ -3,7 +3,8 @@ import type { Facts } from '../../core/unwrap/facts'
 import type { Language, Story } from '../../core/unwrap/story'
 import { drawShareCard, shareCard } from './shareCard'
 import type { StorySound } from './sound'
-import { FloatingItems, iconsFor, isInteractive, SlideVisual } from './visuals'
+import { iconsFor, isInteractive } from '../../core/unwrap/slides'
+import { FloatingItems, SlideVisual } from './visuals'
 
 type Props = {
   facts: Facts

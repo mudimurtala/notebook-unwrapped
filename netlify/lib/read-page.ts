@@ -4,7 +4,7 @@ import { checkReading, type CheckedReading } from '../../src/core/extract/check'
 import { READ_PAGE_PROMPT } from '../../src/core/extract/prompt'
 import { fromWire, WirePageSchema, wirePageJsonSchema } from '../../src/core/extract/schema'
 
-// The one place that sends a page or voice note to the model. Used by the lab and the real app.
+// The one place that sends a page or voice note to the model.
 
 export type ReadInput = { data: Uint8Array; mimeType: string; model: string }
 

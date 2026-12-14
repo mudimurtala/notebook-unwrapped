@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { Facts } from '../../core/unwrap/facts'
 import type { Language, Story } from '../../core/unwrap/story'
 import { api, type UnwrapView } from '../../lib/api'
@@ -26,11 +26,11 @@ export default function UnwrapScreen(props: Props) {
   const [error, setError] = useState<{ text: string; empty?: boolean } | null>(null)
   const [opened, setOpened] = useState(false)
   const [switching, setSwitching] = useState(false)
-  const sound = useRef<StorySound | null>(null)
-  if (!sound.current) sound.current = new StorySound()
+  const [sound] = useState(() => new StorySound())
+  const [year] = useState(() => String(new Date().getFullYear()))
 
   // Sound stops when the unwrap closes.
-  useEffect(() => () => sound.current?.stop(), [])
+  useEffect(() => () => sound.stop(), [sound])
 
   /** Without a language the server uses the one chosen when the notebook was made. */
   async function load(lang?: Language) {
@@ -74,7 +74,6 @@ export default function UnwrapScreen(props: Props) {
     ? sample && { facts: sample.facts, story: sample.stories[language] }
     : views[language] && { facts: views[language].facts, story: views[language].story }
   const shopName = current?.facts.shopName ?? (isSample ? 'Mama Bisi Provisions' : (savedNotebooks().find((n) => n.slug === slug)?.shopName ?? 'My shop'))
-  const year = String(new Date().getFullYear())
 
   if (!isSample && !ownerKey) {
     return (
@@ -101,7 +100,7 @@ export default function UnwrapScreen(props: Props) {
         <>
           <button type="button" className="nu-iconbtn nu-iconbtn--on-cover nu-unwrap__close" aria-label="Close" onClick={back}>×</button>
           {isSample && <p className="nu-unwrap__sample">Sample notebook</p>}
-          <WrappedNotebook shopName={shopName} year={year} onOpened={() => setOpened(true)} onTap={() => sound.current?.start()} />
+          <WrappedNotebook shopName={shopName} year={year} onOpened={() => setOpened(true)} onTap={() => sound.start()} />
         </>
       )}
 
@@ -117,7 +116,7 @@ export default function UnwrapScreen(props: Props) {
           story={current.story}
           language={language}
           switching={switching}
-          sound={sound.current}
+          sound={sound}
           onLanguage={(l) => void changeLanguage(l)}
           onClose={back}
           closeLabel={isSample ? 'Close sample' : 'Back to notebook'}

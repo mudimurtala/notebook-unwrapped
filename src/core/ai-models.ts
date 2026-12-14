@@ -6,8 +6,6 @@ export const AI_MODELS = {
   fast: 'gemini-3.1-flash-lite',
   /** Default for reading pages and voice notes, writing stories and tool calling. Run with minimal thinking. */
   main: 'gemini-3.5-flash-lite',
-  /** Only to re-read a page the main model was unsure about. About 6x the cost of main. */
-  strong: 'gemini-3.5-flash',
 } as const
 
 /** Netlify AI Gateway prices in USD per million tokens (checked 2026-12-10). Thinking tokens bill as output. */

@@ -39,11 +39,30 @@ const hausaVoiceNote = {
   lines: [{ item: 'Maggi', qty: 1, unit: 'carton', price: null, amount: 9500, kind: 'sale' }],
 }
 
-let photos = 0
+/** Width and height from a JPEG's frame header, or null if it isn't a JPEG we can read. */
+export function jpegSize(data: Uint8Array): { width: number; height: number } | null {
+  if (data[0] !== 0xff || data[1] !== 0xd8) return null
+  let i = 2
+  while (i + 9 < data.length) {
+    if (data[i] !== 0xff) return null
+    const marker = data[i + 1]
+    const length = (data[i + 2] << 8) | data[i + 3]
+    // SOF0 to SOF15 carry the size, except DHT (C4), JPG (C8) and DAC (CC).
+    if (marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc) {
+      return { height: (data[i + 5] << 8) | data[i + 6], width: (data[i + 7] << 8) | data[i + 8] }
+    }
+    i += 2 + length
+  }
+  return null
+}
 
-export const mockReader: PageReader = async ({ mimeType }) => {
+// Picks a fixture from the photo itself, so every run reads the same way whatever ran before:
+// an upright photo is the shopping list, a sideways one is the page written in thousands.
+export const mockReader: PageReader = async ({ data, mimeType }) => {
   await new Promise((r) => setTimeout(r, 600))
-  const page = mimeType.startsWith('audio/') ? hausaVoiceNote : photos++ % 2 === 0 ? shoppingList : thousandsPage
+  const size = jpegSize(data)
+  const sideways = size !== null && size.width > size.height
+  const page = mimeType.startsWith('audio/') ? hausaVoiceNote : sideways ? thousandsPage : shoppingList
   return parseModelText(JSON.stringify(page), {
     model: 'mock',
     ms: 600,

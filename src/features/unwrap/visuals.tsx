@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { formatNaira } from '../../core/money'
-import type { Facts } from '../../core/unwrap/facts'
 import { itemIcon } from '../../core/unwrap/icons'
+import type { Facts } from '../../core/unwrap/facts'
 import { formatDay, type Language, type SlideId } from '../../core/unwrap/story'
 import type { StorySound } from './sound'
 
@@ -291,9 +291,6 @@ function PageStack({ pages, lines }: { pages: number; lines: number }) {
   )
 }
 
-/** Whether a slide waits for the trader before it moves on by itself. */
-export const isInteractive = (id: SlideId, facts: Facts) => id === 'sales_total' || (id === 'top_item' && facts.topSales.length >= 3)
-
 export function SlideVisual({ id, facts, lang, onDone, sound }: { id: SlideId; facts: Facts; lang: Language; onDone: () => void; sound?: StorySound }) {
   switch (id) {
     case 'opening':
@@ -319,32 +316,8 @@ export function SlideVisual({ id, facts, lang, onDone, sound }: { id: SlideId; f
   }
 }
 
-// Corners and the top edge only, so a sticker never sits on the slide's picture or text.
+// Corners and the top edge only (MAX_FLOATING_ICONS of them), so a sticker never sits on the slide's picture or text.
 const SLOTS: Array<[number, number]> = [[3, 3], [82, 2], [4, 84], [84, 82], [44, -2]]
-
-/** The pictures a slide floats around its edges, from the items it is about. */
-export function iconsFor(id: SlideId, f: Facts): string[] {
-  const sales = f.topSales.map((t) => itemIcon(t.item))
-  const spent = f.topExpenses.map((t) => itemIcon(t.item, 'expense'))
-  const pick = (() => {
-    switch (id) {
-      case 'most_often':
-        return f.mostOften ? Array(4).fill(itemIcon(f.mostOften.item)) : sales
-      case 'biggest_sale':
-        return f.biggestSale ? [itemIcon(f.biggestSale.item), '✨', itemIcon(f.biggestSale.item), '💰'] : sales
-      case 'sales_total':
-        return [...sales.slice(0, 2), '💰', '🪙']
-      case 'personality':
-        return [...sales.slice(0, 2), '⭐', '✨']
-      case 'opening':
-        return [...sales.slice(0, 3), ...spent.slice(0, 1)]
-      default:
-        // Podium, bars and charts already carry their own pictures; more would crowd them.
-        return []
-    }
-  })()
-  return pick.slice(0, SLOTS.length)
-}
 
 /** Item pictures drifting around the edges of a slide, behind the main picture. */
 export function FloatingItems({ icons }: { icons: string[] }) {

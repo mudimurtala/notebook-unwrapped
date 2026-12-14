@@ -2,6 +2,16 @@
 
 Newest first. Each entry: date (Lagos time), what changed, why.
 
+## 2026-12-14, code cleanup before release
+
+A full pass over the codebase for leftovers, with no change to what traders see.
+- The reading lab (`/lab` page and `/api/lab/read`) is gone. It did its job on Dec 10 (results are in ADR 0007 and 0009), but it still shipped in every phone's download and, on deploy previews, could call the AI with no daily cap. The app is about 6 kB lighter. `AI_MODELS.strong` went with it, since only the lab used it.
+- `/api/health?ai=1` no longer calls the AI in production, so nobody outside can spend credits through the health check. It still does on deploy previews.
+- Removed CSS from earlier designs that nothing uses any more (the old story slide, share card, sample banner, fold-down page card, and unused field states), and one unused type.
+- The slide rules (which slides are games, which item pictures float) moved from the visuals file to `src/core/unwrap/slides.ts` as plain functions with tests. The unwrap keeps its sound player and year in state instead of reading refs during render. Lint is down to three notes, all the usual "load data when the screen opens" effect.
+- The mock reader now picks its test page from the photo (upright gives the shopping list, sideways gives the page in thousands) instead of taking turns, so browser tests give the same result whatever ran before.
+- Version 1.0.0.
+
 ## 2026-12-14, add-a-page feels quick on a new phone
 
 Mudi noticed the add-page options felt slow the first time in a fresh browser.

@@ -45,7 +45,6 @@ export const WirePageSchema = z.object({
   summary: z.string().describe('Under 12 words.'),
 })
 
-export type WireLine = z.infer<typeof WireLineSchema>
 export type WirePage = z.infer<typeof WirePageSchema>
 
 export const wirePageJsonSchema = (() => {
