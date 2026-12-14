@@ -138,7 +138,7 @@ export function ReviewPanel({ reading, preview, saving, onSave, onDiscard }: Pro
 
       {confirmDiscard && (
         <BottomSheet title="Discard this page?" onClose={() => setConfirmDiscard(false)}>
-          <p className="small m-0 text-text-muted">The lines above will not be saved. Reading it again uses another free read.</p>
+          <p className="small m-0 text-text-muted">The lines above will not be saved. You can snap the page again.</p>
           <div className="nu-sheet__actions">
             <button type="button" className="nu-btn nu-btn--danger nu-btn--block" onClick={onDiscard}>Discard page</button>
             <button type="button" className="nu-btn nu-btn--quiet nu-btn--block" onClick={() => setConfirmDiscard(false)}>Keep checking</button>

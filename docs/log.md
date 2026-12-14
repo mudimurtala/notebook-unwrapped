@@ -2,6 +2,14 @@
 
 Newest first. Each entry: date (Lagos time), what changed, why.
 
+## 2026-12-14, polish before release
+
+Mudi spotted text meant for builders, not traders, and a slow first open.
+- The "N free reads left today" count is gone (the cap is shared by the whole app, so a per-trader count misled). A trader only sees a message when page reading is resting for the day. The preview says photos and voice notes are read, then deleted.
+- Answers no longer say "No AI needed" or "AI helped read the question"; the 🧮 line on how the number was counted stays. The API still returns `source` for judges and agents.
+- Ask: on first visit every question is a full-width card (no swipe to discover); after the first answer they become a row that fades at the edge with "Swipe for more ›".
+- Opening is instant: the phone keeps the last copy of each notebook and shows it at once while the server refreshes it (the database sleeps when idle and takes seconds to wake). A new notebook opens from what the create call returned. With a 4 s wake simulated (`NU_MOCK_SLOW_GET=4000 npm run dev:mock`), a new notebook showed in 0.03 s and a saved one in 0.01 s.
+
 ## 2026-12-14, a first screen that shows, and a kraft desk
 
 Mudi asked for a more captivating first screen that fits without scrolling, sample buttons people notice, a shop name field that stands out, and a light mode where the background is not the same white as the notebook pages. Research (2026 onboarding write-ups, Nigerian fintech UX reviews) pointed to a value preview on the first screen and to keeping it uncluttered. Three concepts were mocked at his phone's real visible area (360 x 640 with Chrome's bars); he chose B, "Before and after", the exercise book label sheet and the kraft desk.

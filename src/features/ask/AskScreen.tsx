@@ -89,11 +89,26 @@ export default function AskScreen(props: Props) {
         </section>
       )}
 
-      <div className="nu-chips mt-4" role="group" aria-label={p ? 'Questions you fit ask' : 'Questions to try'}>
-        {SUGGESTIONS[language].map((s) => (
-          <button key={s} type="button" className="nu-chip" disabled={busy} onClick={() => void ask(s)}>{s}</button>
-        ))}
-      </div>
+      {turns.length === 0 ? (
+        // First visit: every question in plain view, so nobody has to discover a swipe.
+        <div className="nu-suggest mt-4" role="group" aria-label={p ? 'Questions you fit ask' : 'Questions to try'}>
+          {SUGGESTIONS[language].map((s) => (
+            <button key={s} type="button" className="nu-suggest__item" disabled={busy} onClick={() => void ask(s)}>
+              <span>{s}</span>
+              <span aria-hidden="true">›</span>
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div className="nu-chips-wrap mt-4">
+          <div className="nu-chips" role="group" aria-label="More questions">
+            {SUGGESTIONS[language].map((s) => (
+              <button key={s} type="button" className="nu-chip" disabled={busy} onClick={() => void ask(s)}>{s}</button>
+            ))}
+          </div>
+          <span className="nu-chips-hint" aria-hidden="true">Swipe for more ›</span>
+        </div>
+      )}
 
       <section className="mt-6 grid gap-5" aria-live="polite">
         {turns.map((t) => (
@@ -105,7 +120,7 @@ export default function AskScreen(props: Props) {
                 <div className="nu-skeleton"><span style={{ width: '70%' }} /><span style={{ width: '45%' }} /></div>
               </div>
             )}
-            {t.view && <AnswerCard view={t.view} language={language} />}
+            {t.view && <AnswerCard view={t.view} />}
           </article>
         ))}
         {/* Scroll margin = the ask bar, so the newest answer ends above it, not behind it. */}
@@ -132,8 +147,7 @@ export default function AskScreen(props: Props) {
   )
 }
 
-function AnswerCard({ view, language }: { view: AskView; language: Language }) {
-  const p = language === 'pidgin'
+function AnswerCard({ view }: { view: AskView }) {
   const a = view.answer
   return (
     <div className="nu-answer">
@@ -156,12 +170,7 @@ function AnswerCard({ view, language }: { view: AskView; language: Language }) {
         </ul>
       )}
       {a.how && (
-        <p className="nu-answer__how">
-          {a.how}{' '}
-          {view.source === 'ai'
-            ? p ? 'AI help me understand the question; the numbers come from your notebook.' : 'AI helped read the question; the numbers come from your notebook.'
-            : p ? 'No AI needed.' : 'No AI needed.'}
-        </p>
+        <p className="nu-answer__how">🧮 {a.how}</p>
       )}
     </div>
   )

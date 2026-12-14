@@ -5,7 +5,7 @@ import { formatNaira } from '../../core/money'
 import { api, type NotebookView, type PageReadingView } from '../../lib/api'
 import { compressImage, toWav16k } from '../../lib/media'
 import { navigate } from '../../lib/router'
-import { forgetNotebook, ownerKeyFor } from '../../lib/store'
+import { cachedView, cacheView, forgetNotebook, ownerKeyFor } from '../../lib/store'
 import { useVoiceRecorder } from '../../lib/useVoiceRecorder'
 import { CapturePreview, type Capture } from './CapturePreview'
 import { PageCard } from './PageCard'
@@ -20,7 +20,7 @@ type Stage =
 
 export default function NotebookScreen({ slug, pageId }: { slug: string; pageId?: string }) {
   const ownerKey = ownerKeyFor(slug)
-  const [view, setView] = useState<NotebookView | null>(null)
+  const [view, setView] = useState<NotebookView | null>(() => cachedView<NotebookView>(slug))
   const [loadError, setLoadError] = useState<string | null>(null)
   const [stage, setStage] = useState<Stage>({ kind: 'view' })
   const [sheet, setSheet] = useState<'add' | 'menu' | 'delete' | null>(null)
@@ -31,7 +31,9 @@ export default function NotebookScreen({ slug, pageId }: { slug: string; pageId?
   const load = useCallback(async () => {
     if (!ownerKey) return
     try {
-      setView(await api.getNotebook(slug, ownerKey))
+      const fresh = await api.getNotebook(slug, ownerKey)
+      setView(fresh)
+      cacheView(slug, fresh)
       setLoadError(null)
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : String(err))
@@ -247,10 +249,8 @@ export default function NotebookScreen({ slug, pageId }: { slug: string; pageId?
                 Ask your notebook
               </button>
             )}
-            {view.readsLeftToday <= 5 && (
-              <p className="small m-0 text-center text-text-muted">
-                {view.readsLeftToday === 0 ? "Today's free reading limit is reached. Try again tomorrow." : `${view.readsLeftToday} free reads left today.`}
-              </p>
+            {view.readsLeftToday === 0 && (
+              <p className="small m-0 text-center text-text-muted">Page reading is resting for today. Come back tomorrow to add more pages.</p>
             )}
           </div>
 

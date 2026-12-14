@@ -3,7 +3,7 @@ import { BottomSheet } from '../../components/BottomSheet'
 import type { StoryLanguage } from '../../core/notebook'
 import { api } from '../../lib/api'
 import { navigate } from '../../lib/router'
-import { saveNotebook } from '../../lib/store'
+import { cacheView, saveNotebook } from '../../lib/store'
 
 /** Start a notebook: the shop name is written on an exercise book label, then the story language is chosen. */
 export function StartSheet({ onClose }: { onClose: () => void }) {
@@ -20,6 +20,8 @@ export function StartSheet({ onClose }: { onClose: () => void }) {
     try {
       const nb = await api.createNotebook(shopName, language)
       saveNotebook({ slug: nb.slug, shopName: nb.shopName, ownerKey: nb.ownerKey, createdAt: new Date().toISOString() })
+      // A new notebook is empty: show it straight away instead of waiting for the first fetch.
+      cacheView(nb.slug, { notebook: { slug: nb.slug, shopName: nb.shopName, language, isPublic: false }, pages: [], totals: { salesKobo: 0, expensesKobo: 0, lines: 0 }, readsLeftToday: 1 })
       navigate(`/n/${nb.slug}`)
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))

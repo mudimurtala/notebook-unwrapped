@@ -25,6 +25,7 @@ export function saveNotebook(n: SavedNotebook) {
 
 export function forgetNotebook(slug: string) {
   try {
+    localStorage.removeItem(VIEW_KEY + slug)
     localStorage.setItem(KEY, JSON.stringify(savedNotebooks().filter((x) => x.slug !== slug)))
   } catch {
     // Nothing to do.
@@ -33,4 +34,25 @@ export function forgetNotebook(slug: string) {
 
 export function ownerKeyFor(slug: string): string | null {
   return savedNotebooks().find((n) => n.slug === slug)?.ownerKey ?? null
+}
+
+// The last copy of each notebook this phone opened. The notebook screen shows it at once and refreshes it from
+// the server in the background, so the trader does not wait while the database wakes up (it sleeps when idle).
+const VIEW_KEY = 'nu-view-'
+
+export function cachedView<T>(slug: string): T | null {
+  try {
+    const raw = localStorage.getItem(VIEW_KEY + slug)
+    return raw ? (JSON.parse(raw) as T) : null
+  } catch {
+    return null
+  }
+}
+
+export function cacheView(slug: string, view: unknown) {
+  try {
+    localStorage.setItem(VIEW_KEY + slug, JSON.stringify(view))
+  } catch {
+    // Full storage: the screen just waits for the server next time.
+  }
 }

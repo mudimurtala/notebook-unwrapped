@@ -26,7 +26,12 @@ function mockApi(): Plugin {
         const parts = url.pathname.split('/').filter(Boolean) // api, notebooks, slug, pages, pageId, lines
         let response: Response
         if (parts.length === 2) response = await api.handleCreateNotebook(request, deps)
-        else if (parts.length === 3) response = await api.handleNotebook(request, deps, parts[2])
+        else if (parts.length === 3) {
+          // NU_MOCK_SLOW_GET=4000 imitates a sleeping database waking up, to test what the trader sees meanwhile.
+          const slow = Number(process.env.NU_MOCK_SLOW_GET ?? 0)
+          if (slow && req.method === 'GET') await new Promise((r) => setTimeout(r, slow))
+          response = await api.handleNotebook(request, deps, parts[2])
+        }
         else if (parts.length === 4 && parts[3] === 'pages') response = await api.handleReadPage(request, deps, parts[2])
         else if (parts.length === 4 && parts[3] === 'ask') response = await api.handleAsk(request, deps, parts[2])
         else if (parts.length === 4 && parts[3] === 'unwrap') response = await api.handleUnwrap(request, deps, parts[2])

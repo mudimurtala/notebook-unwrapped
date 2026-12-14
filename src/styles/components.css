@@ -400,3 +400,13 @@ body { margin: 0; background: var(--paper); color: var(--text); font-family: var
 .nu-langcard b { display: block; font: 700 18px/24px var(--font-hand); color: var(--ink); }
 .nu-langcard[aria-pressed="true"] { border-color: var(--cover); background: color-mix(in srgb, var(--cover) 12%, var(--paper-raised)); }
 .nu-langcard:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* Ask: questions to tap. A full list on first visit; later a row that fades at the edge with a swipe hint. */
+.nu-suggest { display: grid; gap: var(--space-2); }
+.nu-suggest__item { appearance: none; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 52px; padding: 0 var(--space-4); border: 0; border-left: 4px solid var(--margin); border-radius: 12px; background: var(--paper-raised); box-shadow: var(--shadow-page); color: var(--ink); font: 700 18px/22px var(--font-hand); text-align: left; cursor: pointer; }
+.nu-suggest__item span:last-child { font: 400 22px/1 var(--font-sans); color: var(--text-muted); }
+.nu-suggest__item:disabled { opacity: .6; }
+.nu-suggest__item:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.nu-chips-wrap { position: relative; }
+.nu-chips-wrap .nu-chips { -webkit-mask-image: linear-gradient(to right, #000 75%, transparent); mask-image: linear-gradient(to right, #000 75%, transparent); padding-right: 64px; }
+.nu-chips-hint { display: block; margin-top: 2px; text-align: right; font: 600 12px/16px var(--font-sans); color: var(--text-muted); }

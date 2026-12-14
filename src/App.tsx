@@ -16,6 +16,6 @@ export default function App() {
   if (unwrap) return <UnwrapScreen slug={unwrap[1]} />
   const notebook = path.match(/^\/n\/([a-z0-9-]+)(?:\/p\/([0-9a-f-]{36}))?\/?$/)
   // Same component for the notebook and its pages, so opening a page needs no second download.
-  if (notebook) return <NotebookScreen slug={notebook[1]} pageId={notebook[2]} />
+  if (notebook) return <NotebookScreen key={notebook[1]} slug={notebook[1]} pageId={notebook[2]} />
   return <HomeScreen />
 }

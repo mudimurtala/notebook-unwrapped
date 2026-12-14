@@ -65,7 +65,7 @@ export function CapturePreview({ capture, readsLeft, onChange, onRead, onRetake 
           {photo ? 'Retake or choose another' : 'Record again'}
         </button>
         <p className="small m-0 text-center text-text-muted">
-          {readsLeft === 0 ? "Today's free reading limit is reached. Try again tomorrow." : `Uses 1 of your ${readsLeft} free reads left today.`}
+          {readsLeft === 0 ? 'Page reading is resting for today. Come back tomorrow.' : 'Photos and voice notes are read, then deleted.'}
         </p>
       </div>
 
