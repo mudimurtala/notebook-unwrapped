@@ -22,11 +22,12 @@ Built for Netlify Unwrapped 2026, Week 2 (work tools or year in review). Deadlin
 | Install | `npm install` |
 | Dev server (with functions, database, AI Gateway) | `netlify dev` |
 | Frontend only | `npm run dev` |
+| Whole app with a stand-in AI and in-memory database (no credits, no login) | `npm run dev:mock` |
 | Type check (app, db, functions) | `npm run typecheck` |
 | Build | `npm run build` |
 | New migration after editing `db/schema.ts` | `npx drizzle-kit generate --name <what_changed>` |
 | Apply migrations to the local database | `netlify database migrations apply` |
-| Tests | `npm test` |
+| Tests (core, repo against real migrations in PGlite, API handlers) | `npm test` |
 
 ## Structure
 
@@ -44,7 +45,7 @@ docs/            architecture, design system, decisions, log
 ## Rules
 
 - Numbers come from SQL, words come from AI. Never let a model produce a total, count or ranking.
-- Every function input and every AI output is checked with zod before use.
+- Every function input and every AI output is checked with zod before use. The model writes the compact wire shape; convert with `fromWire()` (ADR 0009).
 - Money is stored in kobo as integers. Never floats.
 - Ask your notebook uses fixed query tools. Never run SQL written by a model.
 - Photos and audio are never stored. Only confirmed text lines are kept.

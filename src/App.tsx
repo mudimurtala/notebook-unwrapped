@@ -1,16 +1,19 @@
+import HomeScreen from './features/home/HomeScreen'
+import NotebookScreen from './features/notebook/NotebookScreen'
+import AskScreen from './features/ask/AskScreen'
+import UnwrapScreen from './features/unwrap/UnwrapScreen'
+import { usePath } from './lib/router'
+
 export default function App() {
-  return (
-    <main className="mx-auto min-h-dvh max-w-[var(--column-max)] bg-paper">
-      <header className="flex items-center justify-between px-4 pt-12 pb-6">
-        <h1 className="title-1 m-0 text-text">Notebook Unwrapped</h1>
-      </header>
-      <section className="nu-empty" aria-labelledby="empty-title">
-        <h2 id="empty-title" className="nu-empty__title">Your notebook is empty</h2>
-        <p className="nu-empty__text">
-          Snap your first page or send a voice note. We'll read the lines for you to check.
-        </p>
-        <button type="button" className="nu-btn nu-btn--primary">Snap a page</button>
-      </section>
-    </main>
-  )
+  const path = usePath()
+  if (/^\/sample\/?$/.test(path)) return <UnwrapScreen sample />
+  if (/^\/sample\/ask\/?$/.test(path)) return <AskScreen sample />
+  const ask = path.match(/^\/n\/([a-z0-9-]+)\/ask\/?$/)
+  if (ask) return <AskScreen slug={ask[1]} />
+  const unwrap = path.match(/^\/n\/([a-z0-9-]+)\/unwrap\/?$/)
+  if (unwrap) return <UnwrapScreen slug={unwrap[1]} />
+  const notebook = path.match(/^\/n\/([a-z0-9-]+)(?:\/p\/([0-9a-f-]{36}))?\/?$/)
+  // Same component for the notebook and its pages, so opening a page needs no second download.
+  if (notebook) return <NotebookScreen key={notebook[1]} slug={notebook[1]} pageId={notebook[2]} />
+  return <HomeScreen />
 }

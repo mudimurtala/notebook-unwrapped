@@ -1,0 +1,142 @@
+/*
+ * Desktop layouts (Dec 14). The app is built for phones first; on a wide screen each view gets a layout
+ * of its own instead of a phone column in the middle of an empty desk.
+ * Every rule sits inside the 1024px query, so phones and small tablets look exactly as before.
+ * Pieces marked .nu-desk exist only for the desktop layout and stay hidden everywhere else.
+ */
+
+.nu-desk { display: none; }
+/* A plain wrapper on phones (its children lay out as if it were not there); a column on a desktop. */
+.nu-review__main { display: contents; }
+
+@media (min-width: 1024px) {
+  /* Sheets become centred dialogs: on a desktop there is no thumb to reach for, and the eye is mid-screen. */
+  .nu-sheet { left: 50%; right: auto; top: 50%; bottom: auto; width: min(480px, calc(100vw - 64px)); max-width: none; transform: translate(-50%, -50%); border-radius: var(--radius-sheet); padding: var(--space-6) var(--space-8) var(--space-8); box-shadow: 0 30px 80px -20px rgba(28, 31, 38, 0.5); animation: nu-dialog-in 180ms ease-out both; }
+  .nu-sheet__grip { display: none; }
+  .nu-sheet__close { display: grid; position: absolute; top: var(--space-3); right: var(--space-3); font-size: 24px; }
+  @keyframes nu-dialog-in { from { opacity: 0; transform: translate(-50%, calc(-50% + 12px)); } }
+
+  /* Home: the story on the left, the before and after on the right, how it works underneath. */
+  .nu-home {
+    max-width: 1160px; padding: var(--space-6) var(--space-12); display: grid; box-sizing: border-box;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 56px;
+    grid-template-rows: auto 1fr auto auto auto auto 1fr auto auto;
+    grid-template-areas: "brand brand" ". stage" "title stage" "sub stage" "mine stage" "cta stage" ". stage" "steps steps" "foot foot";
+  }
+  .nu-home__brand { grid-area: brand; font-size: 17px; }
+  .nu-home__stage { grid-area: stage; --demo-max: 1.75; height: clamp(300px, 54vh, 540px); max-height: none; margin: var(--space-2) 0; align-self: center; }
+  .nu-demo { top: 50%; transform: translate(-50%, -50%) scale(var(--demo-scale, 1)); transform-origin: center; }
+  .nu-home__title { grid-area: title; font-size: clamp(42px, 3.7vw, 52px); line-height: 1.12; letter-spacing: -0.02em; }
+  .nu-home__title em { font-size: 1.18em; }
+  .nu-home__sub { grid-area: sub; margin-top: var(--space-4); font-size: 19px; line-height: 30px; max-width: 30em; }
+  .nu-home__mine { grid-area: mine; flex-wrap: wrap; overflow: visible; margin: var(--space-6) 0 0; padding: 0; }
+  .nu-home__nb { padding: 10px 16px; }
+  .nu-home__nb:hover { transform: translateY(-2px); }
+  .nu-home__cta { grid-area: cta; max-width: 440px; margin-top: var(--space-8); }
+  .nu-btn--hero:hover { filter: brightness(1.08); }
+  .nu-home__pair .nu-btn:hover { background: color-mix(in srgb, var(--ink) 8%, var(--paper-raised)); }
+
+  .nu-home__steps { grid-area: steps; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-6); margin: var(--space-6) 0 0; padding: 0; list-style: none; counter-reset: step; }
+  .nu-home__steps li { counter-increment: step; position: relative; background: var(--paper-raised); border-radius: var(--radius-md); box-shadow: var(--shadow-page); padding: var(--space-4) var(--space-4) var(--space-4) 64px; display: grid; gap: 2px; align-content: start; }
+  .nu-home__steps li::before { content: counter(step); position: absolute; left: 0; top: 0; bottom: 0; width: 48px; display: grid; place-items: center; font: 700 30px/1 var(--font-hand); color: var(--ink); border-right: 1.5px solid var(--margin); }
+  .nu-home__steps b { font: 700 17px/24px var(--font-sans); color: var(--text); }
+  .nu-home__steps span { font: 400 14px/21px var(--font-sans); color: var(--text-muted); }
+  .nu-home__foot { grid-area: foot; display: block; margin: var(--space-4) 0 0; text-align: center; font: 500 13px/20px var(--font-sans); color: var(--text-muted); }
+
+  /* Notebook: a workspace. Shop and totals on the left, the pages (or the drop zone) on the right. */
+  .nu-nb { max-width: 1120px; padding-inline: var(--space-12); box-sizing: border-box; }
+  .nu-nb .title-1 { font-size: 40px; line-height: 48px; }
+  .nu-nb--list { display: grid; grid-template-columns: 360px minmax(0, 1fr); column-gap: 56px; grid-template-rows: auto auto auto 1fr; grid-template-areas: "head head" "totals pages" "actions pages" ". pages"; align-items: start; }
+  .nu-nb__head { grid-area: head; padding-top: var(--space-8); padding-bottom: var(--space-6); }
+  .nu-nb__totals { grid-area: totals; }
+  .nu-nb__actions { grid-area: actions; }
+  .nu-nb__pages { grid-area: pages; margin-top: 0; }
+  .nu-nb__pages.nu-empty { padding-top: 0; }
+  section.nu-nb__pages:not(.nu-empty) { align-content: start; }
+  .nu-pagerow { transition: transform 120ms ease, box-shadow 120ms ease; }
+  .nu-pagerow:hover { transform: translateY(-2px); box-shadow: 0 1px 0 rgba(120,90,40,0.18), 0 16px 30px -14px rgba(80,55,20,0.5); }
+  .nu-nb .nu-btn:not(:disabled):hover { filter: brightness(1.06); }
+
+  .nu-drop { grid-column: 1 / -1; display: grid; justify-items: center; gap: var(--space-1); text-align: center; margin-top: var(--space-2); padding: var(--space-8) var(--space-6); border: 2px dashed color-mix(in srgb, var(--ink) 35%, transparent); border-radius: var(--radius-md); background: color-mix(in srgb, var(--paper-raised) 55%, transparent); color: var(--text-muted); font: 400 14px/21px var(--font-sans); cursor: pointer; transition: background 120ms ease, border-color 120ms ease; }
+  .nu-drop b { font: 600 17px/24px var(--font-sans); color: var(--text); }
+  .nu-drop__icon { font-size: 30px; line-height: 1; margin-bottom: var(--space-1); }
+  .nu-drop:hover, .nu-drop:focus-within { border-color: var(--ink); background: var(--paper-raised); }
+  .nu-drop--over { border-color: var(--ink); border-style: solid; background: color-mix(in srgb, var(--ink) 8%, var(--paper-raised)); }
+  .nu-drop--first { justify-self: stretch; padding-block: 64px; margin-top: var(--space-4); }
+  .nu-drop--first b { font-size: 22px; line-height: 30px; }
+  .nu-drop--off { cursor: default; border-style: solid; }
+  .nu-empty .nu-drop { width: 100%; box-sizing: border-box; }
+
+  /* One saved page: totals and page to page buttons in a side column, the ledger wide beside them. */
+  .nu-nb--page .nu-pagescreen { display: grid; grid-template-columns: 300px minmax(0, 1fr); column-gap: 48px; grid-template-areas: "top top" "stats ledger" "nav ledger" ". ledger"; grid-template-rows: auto auto auto 1fr; align-items: start; }
+  .nu-pagescreen .nu-topbar { grid-area: top; margin: 0 calc(-1 * var(--space-12)); padding-inline: var(--space-12); }
+  .nu-pagescreen__stats { grid-area: stats; grid-template-columns: minmax(0, 1fr); margin-top: var(--space-6); position: sticky; top: 88px; }
+  .nu-pagescreen__nav { grid-area: nav; grid-template-columns: minmax(0, 1fr); margin-top: var(--space-4); position: sticky; top: 280px; }
+  .nu-pagescreen__nav > span { display: none; }
+  .nu-pagescreen__ledger { grid-area: ledger; margin-top: var(--space-6); }
+  .nu-pagescreen .nu-stat { padding: var(--space-4) var(--space-6); }
+  .nu-pagescreen .nu-stat__value { font-size: 30px; line-height: 38px; }
+
+  /* Checking a photo before reading: the photo large on the left, what to do next on the right. */
+  .nu-capture--photo { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); column-gap: 48px; grid-template-areas: "photo head" "photo tools" "photo actions" "photo ."; grid-template-rows: auto auto auto 1fr; align-items: start; padding-top: var(--space-6); }
+  .nu-capture--photo .nu-capture__head { grid-area: head; }
+  .nu-capture--photo .nu-preview { grid-area: photo; }
+  .nu-capture--photo .nu-preview img { max-height: calc(100dvh - 252px); }
+  .nu-capture--photo .nu-capture__tools { grid-area: tools; }
+  .nu-capture--photo .nu-capture__actions { grid-area: actions; }
+  .nu-capture--voice, .nu-nb--reading > section { max-width: 560px; margin-inline: auto; padding-top: var(--space-6); }
+
+  /* Checking the lines: the page stays in view on the left while the lines are fixed on the right. */
+  .nu-review--photo { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 48px; align-items: start; }
+  .nu-review--photo .nu-review__main { display: grid; gap: var(--space-4); align-content: start; }
+  .nu-review--photo .nu-thumb { display: none; }
+  .nu-review__photo { display: grid; gap: var(--space-2); margin: 0; position: sticky; top: var(--space-4); background: var(--paper-raised); border-radius: var(--radius-md); box-shadow: var(--shadow-page); padding: var(--space-2); }
+  .nu-review__photo img { display: block; width: 100%; max-height: calc(100dvh - 190px); object-fit: contain; border-radius: var(--radius-sm); cursor: zoom-in; }
+  .nu-review__photo figcaption { text-align: center; font: 500 13px/18px var(--font-sans); color: var(--text-muted); }
+  .nu-review:not(.nu-review--photo) { max-width: 640px; margin-inline: auto; }
+  .nu-actionbar__inner { max-width: 1024px; grid-template-columns: minmax(0, 1fr) 380px; align-items: center; column-gap: var(--space-8); }
+
+  /* Unwrap: the story is a tall card on a green stage, with big arrows beside it.
+     The card is always laid out at one size (--story-w x --story-h) where every slide fits, then scaled as a whole
+     to fit the window (--story-scale, set by UnwrapScreen). A short window shrinks the card; it never squeezes the
+     slide inside it, so pictures and words can never run into each other. */
+  .nu-unwrap { --story-w: 400px; --story-h: 720px; --story-scale: 1; background:
+      repeating-linear-gradient(to bottom, transparent 0 39px, rgba(255, 255, 255, 0.045) 39px 40px),
+      radial-gradient(90% 70% at 50% 40%, color-mix(in srgb, var(--cover) 80%, white) 0%, var(--cover) 55%, color-mix(in srgb, var(--cover) 70%, black) 100%); }
+  .nu-unwrap__close { top: var(--space-6); right: var(--space-6); }
+  .nu-unwrap__sample { top: var(--space-6); left: var(--space-6); }
+  .nu-book { width: 320px; }
+  .nu-book__field { font-size: 14px; line-height: 22px; }
+  .nu-book__field b { font-size: 21px; line-height: 26px; }
+  .nu-wrap .nu-btn--unwrap { min-height: 56px; padding-inline: var(--space-8); font-size: 18px; }
+  .nu-wrap__hint { display: block; margin: var(--space-4) 0 0; font: 500 14px/20px var(--font-sans); opacity: .75; }
+
+  .nu-story { inset: 0; margin: auto; width: var(--story-w); height: var(--story-h); max-width: none; transform: translateY(-14px) scale(var(--story-scale)); border-radius: 28px; padding: var(--space-4) var(--space-6) var(--space-6); box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.08); background: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--cover) 88%, white) 0%, var(--cover) 60%); }
+  .nu-story__taps { inset: 96px 0 0 0; }
+  .nu-story__card img { max-height: calc(var(--story-h) * 0.4); }
+  .nu-story__arrow { position: fixed; z-index: 41; top: 50%; display: grid; place-items: center; width: 60px; height: 60px; margin-top: -44px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.14); color: #fff; font: 400 40px/1 var(--font-sans); padding-bottom: 6px; cursor: pointer; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25); transition: background 120ms ease, transform 120ms ease; }
+  .nu-story__arrow:hover:not(:disabled) { background: rgba(255, 255, 255, 0.26); transform: scale(1.06); }
+  .nu-story__arrow:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .nu-story__arrow:disabled { opacity: .3; cursor: default; }
+  .nu-story__arrow--prev { left: calc(50% - var(--story-w) * var(--story-scale) / 2 - 92px); }
+  .nu-story__arrow--next { right: calc(50% - var(--story-w) * var(--story-scale) / 2 - 92px); }
+  .nu-story__keys { display: block; position: fixed; z-index: 41; left: 0; right: 0; bottom: 18px; margin: 0; text-align: center; color: #fff; font: 500 13px/20px var(--font-sans); opacity: .7; }
+  .nu-story__keys kbd { display: inline-block; min-width: 22px; padding: 0 6px; border-radius: 5px; border: 1px solid rgba(255, 255, 255, 0.45); border-bottom-width: 2px; font: 600 12px/18px var(--font-sans); }
+
+  /* Ask: a chat with a sidebar. The questions to try stay in view on the left for the whole conversation. */
+  .nu-ask { max-width: 1120px; padding-inline: var(--space-12); box-sizing: border-box; display: grid; grid-template-columns: 300px minmax(0, 1fr); column-gap: 48px; grid-template-rows: auto auto 1fr; grid-template-areas: "top top" "side intro" "side chat"; align-items: start; }
+  .nu-ask > .nu-topbar { grid-area: top; margin: 0 calc(-1 * var(--space-12)); padding-inline: var(--space-12); }
+  .nu-ask > .nu-suggest, .nu-ask > .nu-chips-wrap { display: none; }
+  .nu-ask__intro { grid-area: intro; margin-top: var(--space-8); }
+  .nu-ask__intro .title-2 { font-size: 30px; line-height: 38px; }
+  .nu-ask__chat { grid-area: chat; }
+  .nu-ask__start { display: block; margin: var(--space-4) 0 0; padding: var(--space-6); border: 2px dashed color-mix(in srgb, var(--ink) 30%, transparent); border-radius: var(--radius-md); font: 700 22px/30px var(--font-hand); color: var(--ink); text-align: center; }
+  .nu-ask__side { grid-area: side; display: grid; gap: var(--space-3); align-content: start; position: sticky; top: 88px; margin-top: var(--space-8); }
+  .nu-ask__sidetitle { margin: 0; font: 600 14px/20px var(--font-sans); color: var(--text-muted); }
+  .nu-ask__side .nu-suggest__item { min-height: 48px; font-size: 17px; transition: transform 120ms ease; }
+  .nu-ask__side .nu-suggest__item:hover:not(:disabled) { transform: translateX(3px); }
+  .nu-ask__how { margin: var(--space-2) 0 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); border: 1.5px dashed var(--line); font: 400 13px/20px var(--font-sans); color: var(--text-muted); }
+  .nu-ask .nu-bubble { font-size: 16px; }
+  .nu-askbar__inner { max-width: 1024px; padding-left: 348px; box-sizing: border-box; }
+  .nu-askbar__inner > .nu-field__input, .nu-askbar__inner > .nu-btn { max-width: none; }
+}

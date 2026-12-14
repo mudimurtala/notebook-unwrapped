@@ -1,13 +1,25 @@
 {
   "compilerOptions": {
     "target": "ES2023",
-    "lib": ["ES2023"],
+    "lib": [
+      "ES2023"
+    ],
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "types": ["node"],
+    "types": [
+      "node"
+    ],
     "strict": true,
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["db", "netlify/functions", "drizzle.config.ts"]
+  "include": [
+    "db",
+    "drizzle.config.ts",
+    "netlify/functions",
+    "netlify/lib",
+    "test",
+    "vite.mock.config.ts",
+    "vitest.config.ts"
+  ]
 }
