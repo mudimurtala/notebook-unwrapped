@@ -56,7 +56,16 @@ export function ReviewPanel({ reading, preview, saving, onSave, onDiscard }: Pro
   else status = { text: totals.salesKobo > 0 && totals.expensesKobo > 0 ? `Expenses ${formatNaira(totals.expensesKobo)}` : 'Total of these lines', tone: 'plain' }
 
   return (
-    <section className="grid gap-4 pb-40" aria-labelledby="review-title">
+    <section className={`nu-review${preview ? ' nu-review--photo' : ''} grid gap-4 pb-40`} aria-labelledby="review-title">
+      {/* Desktop only (hidden on phones): the page stays in view beside the lines, so checking needs no zooming in and out. */}
+      {preview && (
+        <figure className="nu-desk nu-review__photo">
+          <img src={preview} alt="The page you snapped" onClick={() => setViewing(true)} />
+          <figcaption>Your page. Click to zoom.</figcaption>
+        </figure>
+      )}
+      {/* Phones lay these out straight in the section (display: contents); a desktop puts them in a column. */}
+      <div className="nu-review__main">
       <div>
         <h2 id="review-title" className="title-2 m-0">Check these lines</h2>
         <p className="small m-0 mt-1 text-text-muted">Tap a line to fix it. Nothing is saved until you tap Save.</p>
@@ -98,6 +107,7 @@ export function ReviewPanel({ reading, preview, saving, onSave, onDiscard }: Pro
       <button type="button" className="nu-btn nu-btn--quiet justify-self-start" onClick={() => setEditing({ line: blankLine(added, reading.pageDate), isNew: true })}>
         Add a line
       </button>
+      </div>
 
       <div className="nu-actionbar">
         <div className="nu-actionbar__inner">

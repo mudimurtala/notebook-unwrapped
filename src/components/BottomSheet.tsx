@@ -30,6 +30,8 @@ export function BottomSheet({ title, onClose, children }: { title: string; onClo
         aria-label={title}
       >
         <span className="nu-sheet__grip" aria-hidden="true" />
+        {/* Desktop only: a dialog needs a visible way out (phones swipe or tap the scrim). */}
+        <button type="button" className="nu-desk nu-iconbtn nu-sheet__close" aria-label="Close" onClick={onClose}>×</button>
         <h2 className="title-2 m-0">{title}</h2>
         {children}
       </div>

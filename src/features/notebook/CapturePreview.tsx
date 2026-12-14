@@ -30,8 +30,8 @@ export function CapturePreview({ capture, readsLeft, onChange, onRead, onRetake 
   }
 
   return (
-    <section className="grid gap-4" aria-labelledby="preview-title">
-      <div>
+    <section className={`nu-capture nu-capture--${capture.kind} grid gap-4`} aria-labelledby="preview-title">
+      <div className="nu-capture__head">
         <h2 id="preview-title" className="title-2 m-0">{photo ? 'Check your photo' : 'Check your voice note'}</h2>
         <p className="small m-0 mt-1 text-text-muted">
           {photo ? 'Every line and amount should be clear. Tap the photo to zoom.' : 'Play it back to be sure it recorded well.'}
@@ -43,7 +43,7 @@ export function CapturePreview({ capture, readsLeft, onChange, onRead, onRetake 
           <div className="nu-preview">
             <img src={capture.url} alt="The page you snapped" onClick={() => setViewing(true)} />
           </div>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="nu-capture__tools grid grid-cols-3 gap-2">
             <button type="button" className="nu-btn nu-btn--secondary whitespace-nowrap px-2" disabled={turning} onClick={() => void turn(-1)} aria-label="Turn left">
               ↺ Left
             </button>
@@ -57,7 +57,7 @@ export function CapturePreview({ capture, readsLeft, onChange, onRead, onRetake 
         <audio controls src={capture.url} className="w-full" />
       )}
 
-      <div className="grid gap-2">
+      <div className="nu-capture__actions grid gap-2">
         <button type="button" className="nu-btn nu-btn--primary nu-btn--block" disabled={turning || readsLeft === 0} onClick={onRead}>
           {photo ? 'Read this page' : 'Read this voice note'}
         </button>

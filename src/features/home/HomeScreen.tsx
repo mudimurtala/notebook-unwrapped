@@ -20,7 +20,11 @@ export default function HomeScreen() {
   useLayoutEffect(() => {
     const el = stage.current
     if (!el) return
-    const fit = () => el.style.setProperty('--demo-scale', String(Math.min(el.clientWidth / 324, el.clientHeight / 300, 1.35)))
+    // The largest scale comes from CSS (--demo-max): 1.35 on a phone, bigger on a desktop.
+    const fit = () => {
+      const max = Number.parseFloat(getComputedStyle(el).getPropertyValue('--demo-max')) || 1.35
+      el.style.setProperty('--demo-scale', String(Math.min(el.clientWidth / 324, el.clientHeight / 300, max)))
+    }
     fit()
     const ro = new ResizeObserver(fit)
     ro.observe(el)
@@ -92,6 +96,23 @@ export default function HomeScreen() {
           <button type="button" className="nu-btn" onClick={() => navigate('/sample/ask')}>💬 Ask sample</button>
         </div>
       </div>
+
+      {/* Desktop only (hidden on phones): how it works, in three exercise book cards. */}
+      <ol className="nu-desk nu-home__steps" aria-label="How it works">
+        <li>
+          <b>Snap or speak</b>
+          <span>Photograph a notebook page or send a voice note in Pidgin, Yoruba, Hausa or English. AI reads it into lines through Netlify AI Gateway.</span>
+        </li>
+        <li>
+          <b>Check every line</b>
+          <span>You confirm each line before it is kept in Netlify Database. Photos and voice notes are read, then deleted.</span>
+        </li>
+        <li>
+          <b>Unwrap and ask</b>
+          <span>Every total is counted with SQL, then told as a story you can share to WhatsApp Status. Ask your notebook anything.</span>
+        </li>
+      </ol>
+      <p className="nu-desk nu-home__foot">Made in Ilorin for Netlify Unwrapped 2026. No sign up: the notebook key stays on this device.</p>
 
       {starting && <StartSheet onClose={() => setStarting(false)} />}
     </main>

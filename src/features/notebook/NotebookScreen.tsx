@@ -110,6 +110,12 @@ export default function NotebookScreen({ slug, pageId }: { slug: string; pageId?
     }
   }
 
+  /** A file dropped or chosen on the desktop drop zone: a photo or a voice note. */
+  function onFile(file: File) {
+    if (file.type.startsWith('image/')) void onPhoto(file)
+    else void onAudio(file)
+  }
+
   const recorder = useVoiceRecorder(
     (audio) => void onAudio(audio),
     (message) => setToast({ text: message, error: true }),
@@ -166,7 +172,7 @@ export default function NotebookScreen({ slug, pageId }: { slug: string; pageId?
 
   if (!ownerKey) {
     return (
-      <Shell>
+      <Shell mode="locked">
         <section className="nu-empty">
           <h1 className="nu-empty__title">This notebook is on another phone</h1>
           <p className="nu-empty__text">Only the phone that created a notebook can open it.</p>
@@ -176,8 +182,10 @@ export default function NotebookScreen({ slug, pageId }: { slug: string; pageId?
     )
   }
 
+  const mode = stage.kind !== 'view' ? stage.kind : pageIndex >= 0 || pageId ? 'page' : 'list'
+
   return (
-    <Shell>
+    <Shell mode={mode}>
       {stage.kind === 'view' && view && pageIndex >= 0 ? (
         <PageScreen
           page={view.pages[pageIndex]}
@@ -192,7 +200,7 @@ export default function NotebookScreen({ slug, pageId }: { slug: string; pageId?
           onDelete={() => setDeletingPage({ id: view.pages[pageIndex].id, number: pageIndex + 1 })}
         />
       ) : (
-        <header className="flex items-start justify-between gap-3 pt-6 pb-4">
+        <header className="nu-nb__head flex items-start justify-between gap-3 pt-6 pb-4">
           <div className="min-w-0">
             <button type="button" className="nu-btn nu-btn--quiet -ml-3" style={{ minHeight: 40 }} onClick={() => navigate('/')}>All notebooks</button>
             <h1 className="title-1 m-0 break-words text-text">{view?.notebook.shopName ?? ' '}</h1>
@@ -242,12 +250,12 @@ export default function NotebookScreen({ slug, pageId }: { slug: string; pageId?
 
       {stage.kind === 'view' && view && pageIndex < 0 && !pageId && (
         <>
-          <section className="grid grid-cols-2 gap-3" aria-label="Totals so far">
+          <section className="nu-nb__totals grid grid-cols-2 gap-3" aria-label="Totals so far">
             <Stat label="Sales" value={formatNaira(view.totals.salesKobo)} />
             <Stat label="Expenses" value={formatNaira(view.totals.expensesKobo)} />
           </section>
 
-          <div className="mt-6 grid gap-2">
+          <div className="nu-nb__actions mt-6 grid gap-2">
             <button type="button" className="nu-btn nu-btn--primary nu-btn--block" onClick={() => setSheet('add')} disabled={view.readsLeftToday === 0}>
               Add a page
             </button>
@@ -267,12 +275,13 @@ export default function NotebookScreen({ slug, pageId }: { slug: string; pageId?
           </div>
 
           {view.pages.length === 0 ? (
-            <section className="nu-empty mt-4">
+            <section className="nu-nb__pages nu-empty mt-4">
               <h2 className="nu-empty__title">Your notebook is empty</h2>
               <p className="nu-empty__text">Snap your first page or send a voice note. We'll read the lines for you to check.</p>
+              <DropZone disabled={view.readsLeftToday === 0} first onFile={onFile} />
             </section>
           ) : (
-            <section className="mt-8 grid gap-3" aria-labelledby="pages-title">
+            <section className="nu-nb__pages mt-8 grid gap-3" aria-labelledby="pages-title">
               <h2 id="pages-title" className="small m-0 font-semibold text-text-muted">
                 {view.pages.length === 1 ? '1 page' : `${view.pages.length} pages`}, newest first
               </h2>
@@ -282,6 +291,7 @@ export default function NotebookScreen({ slug, pageId }: { slug: string; pageId?
                 .map(({ page, number }) => (
                   <PageCard key={page.id} page={page} number={number} onOpen={() => openPage(number)} />
                 ))}
+              <DropZone disabled={view.readsLeftToday === 0} onFile={onFile} />
             </section>
           )}
 
@@ -355,8 +365,9 @@ export default function NotebookScreen({ slug, pageId }: { slug: string; pageId?
   )
 }
 
-function Shell({ children }: { children: React.ReactNode }) {
-  return <main className="mx-auto min-h-dvh max-w-[var(--column-max)] bg-paper px-4 pb-16">{children}</main>
+/** mode names the layout for wide screens (desktop.css); phones use one column for every mode. */
+function Shell({ mode, children }: { mode: string; children: React.ReactNode }) {
+  return <main className={`nu-nb nu-nb--${mode} mx-auto min-h-dvh max-w-[var(--column-max)] bg-paper px-4 pb-16`}>{children}</main>
 }
 
 function Stat({ label, value }: { label: string; value: string }) {
@@ -371,4 +382,39 @@ function Stat({ label, value }: { label: string; value: string }) {
 /** Wait until the browser has painted, so a status message shows before heavy work starts. */
 function nextPaint(): Promise<void> {
   return new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)))
+}
+
+const AUDIO_TYPES = /\.(opus|ogg|m4a|mp3|wav|aac)$/i
+
+/**
+ * Desktop only (hidden on phones): drop a page photo or a voice note onto the notebook, or choose one.
+ * A laptop has no camera to snap with, so this is the natural way in. It feeds the same preview as the sheet.
+ */
+function DropZone({ disabled, first, onFile }: { disabled: boolean; first?: boolean; onFile: (file: File) => void }) {
+  const [over, setOver] = useState(false)
+  const pick = (files: FileList | null | undefined) => {
+    const file = Array.from(files ?? []).find((f) => f.type.startsWith('image/') || f.type.startsWith('audio/') || AUDIO_TYPES.test(f.name))
+    if (file) onFile(file)
+  }
+  if (disabled) return <p className="nu-desk nu-drop nu-drop--off">Page reading is resting for today. Come back tomorrow to add more pages.</p>
+  return (
+    <label
+      className={`nu-desk nu-drop${over ? ' nu-drop--over' : ''}${first ? ' nu-drop--first' : ''}`}
+      onDragOver={(e) => {
+        e.preventDefault()
+        setOver(true)
+      }}
+      onDragLeave={() => setOver(false)}
+      onDrop={(e) => {
+        e.preventDefault()
+        setOver(false)
+        pick(e.dataTransfer.files)
+      }}
+    >
+      <span className="nu-drop__icon" aria-hidden="true">📄</span>
+      <b>{first ? 'Drop your first page here' : 'Drop another page here'}</b>
+      <span>A photo of a notebook page, or a voice note. Or click to choose a file.</span>
+      <input type="file" accept="image/*,audio/*,.opus,.ogg,.m4a" className="sr-only" onChange={(e) => pick(e.target.files)} />
+    </label>
+  )
 }

@@ -25,7 +25,7 @@ export function PageScreen({ page, number, pageCount, shopName, onBack, onGo, on
   const lineCount = page.lines.length === 1 ? '1 line' : `${page.lines.length} lines`
 
   return (
-    <div className="pb-8">
+    <div className="nu-pagescreen pb-8">
       <header className="nu-topbar">
         <button type="button" className="nu-iconbtn" aria-label={`Back to ${shopName}`} onClick={onBack}>‹</button>
         <div className="min-w-0 flex-1">
@@ -35,16 +35,16 @@ export function PageScreen({ page, number, pageCount, shopName, onBack, onGo, on
         <button type="button" className="nu-iconbtn" aria-label="Page options" onClick={() => setMenu(true)}>⋯</button>
       </header>
 
-      <section className="mt-4 grid grid-cols-2 gap-3" aria-label="Totals on this page">
+      <section className="nu-pagescreen__stats mt-4 grid grid-cols-2 gap-3" aria-label="Totals on this page">
         <div className="nu-stat"><div className="nu-stat__label">Sales</div><div className="nu-stat__value">{formatNaira(totals.salesKobo)}</div></div>
         <div className="nu-stat"><div className="nu-stat__label">Expenses</div><div className="nu-stat__value">{formatNaira(totals.expensesKobo)}</div></div>
       </section>
 
-      <div className="mt-4">
+      <div className="nu-pagescreen__ledger mt-4">
         <Ledger lines={page.lines.map((l) => ({ ...l, key: l.id }))} sticky />
       </div>
 
-      <nav className="mt-6 grid grid-cols-2 gap-3" aria-label="Other pages">
+      <nav className="nu-pagescreen__nav mt-6 grid grid-cols-2 gap-3" aria-label="Other pages">
         {number > 1 ? (
           <button type="button" className="nu-btn nu-btn--secondary" onClick={() => onGo(number - 1)}>‹ Page {number - 1}</button>
         ) : (

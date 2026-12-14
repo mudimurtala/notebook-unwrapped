@@ -2,6 +2,17 @@
 
 Newest first. Each entry: date (Lagos time), what changed, why.
 
+## 2026-12-14, desktop layouts, part 1 (home and notebook)
+
+Judges will most likely open the app on a laptop, where every screen was a phone column in the middle of an empty desk. Phones stay exactly as they were: every desktop rule lives in `src/styles/desktop.css` inside a 1024px query, and anything added only for desktop has the `nu-desk` class, which is hidden below that width. Screenshots of every screen at 360px, in day and night, match the ones taken before the change pixel for pixel (only clock times differ).
+- Sheets become centred dialogs with a close button.
+- Home: the story on the left, a bigger before and after on the right, and three "how it works" cards under them that say where Netlify AI Gateway and Netlify Database come in. Fits 1024x768 to 1920x1080 with no scrolling.
+- Notebook: a workspace with shop, totals and actions on the left and the pages on the right, plus a drop zone. A laptop has no camera to snap with, so a page photo or voice note can be dropped on the notebook (or clicked to choose); it goes to the same photo check as the sheet.
+- Photo check: the photo large on the left, the buttons on the right.
+- Checking lines: the page photo stays in view beside the lines while you scroll, so there is no zooming in and out to compare. Save bar is one row.
+- A saved page: totals and page buttons in a side column, the ledger wide.
+- New browser test `desk1` checks these at 1024, 1280, 1440 and 1920 wide, including a real drag and drop of a photo and a voice note.
+
 ## 2026-12-14, code cleanup before release
 
 A full pass over the codebase for leftovers, with no change to what traders see.
