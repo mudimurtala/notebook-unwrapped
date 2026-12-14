@@ -1,4 +1,6 @@
 import type { ConfirmedLine, DraftLine, StoryLanguage, Totals } from '../core/notebook'
+import type { Answer } from '../core/ask/answer'
+import type { AskCall } from '../core/ask/calls'
 import type { Facts } from '../core/unwrap/facts'
 import type { Story } from '../core/unwrap/story'
 
@@ -52,6 +54,7 @@ export type PageReadingView = {
 }
 
 export type UnwrapView = { facts: Facts; story: Story; cached: boolean }
+export type AskView = { question: string; call: AskCall; answer: Answer; source: 'rules' | 'ai' | 'none' }
 
 export const api = {
   createNotebook: (shopName: string, language: StoryLanguage) =>
@@ -68,6 +71,9 @@ export const api = {
 
   unwrap: (slug: string, ownerKey: string, language?: 'pidgin' | 'english') =>
     call<UnwrapView>(`/api/notebooks/${encodeURIComponent(slug)}/unwrap`, { method: 'POST', body: JSON.stringify({ language }), headers: { 'content-type': 'application/json' } }, ownerKey),
+
+  ask: (slug: string, ownerKey: string | null, question: string, language: 'pidgin' | 'english') =>
+    call<AskView>(`/api/notebooks/${encodeURIComponent(slug)}/ask`, { method: 'POST', body: JSON.stringify({ question, language }), headers: { 'content-type': 'application/json' } }, ownerKey ?? undefined),
 
   deletePage: (slug: string, ownerKey: string, pageId: string) =>
     call<{ deleted: true }>(`/api/notebooks/${encodeURIComponent(slug)}/pages/${encodeURIComponent(pageId)}`, { method: 'DELETE' }, ownerKey),

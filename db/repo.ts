@@ -1,7 +1,9 @@
 import { and, asc, desc, eq, sql } from 'drizzle-orm'
 import type { PgAsyncDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core'
 import * as schema from './schema'
+import type { AskCall, AskResult } from '../src/core/ask/calls'
 import type { Facts, ItemTotal } from '../src/core/unwrap/facts'
+import { SAMPLE, sampleLines } from '../src/core/unwrap/sample'
 
 // Every database read and write the API needs, in one place. Functions take the db as an argument
 // so tests run the same code against an in-memory Postgres (PGlite) with our real migrations.
@@ -201,4 +203,101 @@ export async function saveReview(
 ) {
   const [row] = await db.insert(schema.reviews).values(input).returning()
   return row
+}
+
+/** Distinct item names in a notebook, so a question can be matched to the trader's own words. */
+export async function itemNames(db: Db, notebookId: string): Promise<string[]> {
+  const r = await db.execute(sql`
+    SELECT min(trim(item)) AS item FROM entries WHERE notebook_id = ${notebookId} AND confirmed
+    GROUP BY lower(trim(item)) ORDER BY count(*) DESC LIMIT 300`)
+  return rowsOf(r).map((x) => String(x.item))
+}
+
+/**
+ * Runs one "Ask your notebook" call. Every query is fixed here; the question only fills in parameters
+ * (kind, item, dates), which go to Postgres as bound values, never as SQL text (ADR 0003).
+ */
+export async function runAsk(db: Db, notebookId: string, call: AskCall): Promise<AskResult> {
+  const day = sql`coalesce(entry_date, (created_at AT TIME ZONE 'Africa/Lagos')::date)`
+  const where = (extra: { kind?: 'sale' | 'expense'; item?: string | null; from?: string | null; to?: string | null }) => {
+    const parts = [sql`notebook_id = ${notebookId}`, sql`confirmed`]
+    if (extra.kind) parts.push(sql`kind = ${extra.kind}`)
+    if (extra.item) parts.push(sql`lower(trim(item)) = lower(trim(${extra.item}))`)
+    if (extra.from) parts.push(sql`${day} >= ${extra.from}::date`)
+    if (extra.to) parts.push(sql`${day} <= ${extra.to}::date`)
+    return sql.join(parts, sql` AND `)
+  }
+
+  switch (call.tool) {
+    case 'total': {
+      const [r] = rowsOf(await db.execute(sql`SELECT coalesce(sum(amount_kobo), 0) AS amount, count(*) AS lines FROM entries WHERE ${where(call)}`))
+      return { tool: 'total', amountKobo: num(r?.amount), lines: num(r?.lines) }
+    }
+    case 'top_items': {
+      const rows = rowsOf(await db.execute(sql`
+        SELECT min(trim(item)) AS item, sum(amount_kobo) AS amount, count(*) AS times FROM entries WHERE ${where(call)}
+        GROUP BY lower(trim(item)) ORDER BY sum(amount_kobo) DESC, min(trim(item)) LIMIT ${call.limit}`))
+      return { tool: 'top_items', items: rows.map((r) => ({ item: String(r.item), amountKobo: num(r.amount), times: num(r.times) })) }
+    }
+    case 'item': {
+      const [r] = rowsOf(await db.execute(sql`
+        SELECT min(trim(item)) AS item,
+          coalesce(sum(amount_kobo) FILTER (WHERE kind = 'sale'), 0) AS sales,
+          count(*) FILTER (WHERE kind = 'sale') AS sold,
+          sum(qty) FILTER (WHERE kind = 'sale') AS qty,
+          coalesce(sum(amount_kobo) FILTER (WHERE kind = 'expense'), 0) AS expenses,
+          count(*) FILTER (WHERE kind = 'expense') AS bought,
+          min(${day})::text AS first, max(${day})::text AS last
+        FROM entries WHERE ${where({ item: call.item })}`))
+      return {
+        tool: 'item',
+        item: r?.item ? String(r.item) : call.item,
+        salesKobo: num(r?.sales),
+        sold: num(r?.sold),
+        qty: r?.qty === null || r?.qty === undefined ? null : Number(r.qty),
+        expensesKobo: num(r?.expenses),
+        bought: num(r?.bought),
+        firstDate: (r?.first as string | null) ?? null,
+        lastDate: (r?.last as string | null) ?? null,
+      }
+    }
+    case 'best_day':
+    case 'days': {
+      const rows = rowsOf(await db.execute(sql`
+        SELECT ${day}::text AS day, sum(amount_kobo) AS amount FROM entries WHERE ${where(call)}
+        GROUP BY 1 ORDER BY ${call.tool === 'best_day' ? sql`2 DESC, 1` : sql`1`} LIMIT ${call.tool === 'best_day' ? 1 : 31}`))
+      const days = rows.map((r) => ({ date: String(r.day), amountKobo: num(r.amount) }))
+      return call.tool === 'best_day' ? { tool: 'best_day', day: days[0] ?? null } : { tool: 'days', days }
+    }
+    case 'profit': {
+      const [r] = rowsOf(await db.execute(sql`
+        SELECT coalesce(sum(amount_kobo) FILTER (WHERE kind = 'sale'), 0) AS sales,
+               coalesce(sum(amount_kobo) FILTER (WHERE kind = 'expense'), 0) AS expenses
+        FROM entries WHERE ${where(call)}`))
+      return { tool: 'profit', salesKobo: num(r?.sales), expensesKobo: num(r?.expenses) }
+    }
+    case 'unknown':
+      return { tool: 'unknown' }
+  }
+}
+
+/** The sample notebook in the database, created once, so anyone can ask it questions. */
+export async function ensureSample(db: Db) {
+  const found = await findNotebook(db, SAMPLE.slug)
+  if (found) return found
+  let nb
+  try {
+    nb = await createNotebook(db, { slug: SAMPLE.slug, shopName: SAMPLE.shopName, language: 'pidgin', ownerKeyHash: SAMPLE.ownerKeyHash })
+  } catch {
+    // Two first visits at once: the other request created it and fills it in.
+    const again = await findNotebook(db, SAMPLE.slug)
+    if (!again) throw new Error('Could not create the sample notebook.')
+    return again
+  }
+  // Only the request that created the notebook fills it, so the lines can never be added twice.
+  for (const lines of sampleLines()) {
+    const page = await createPage(db, { notebookId: nb.id, source: 'photo', status: 'read', model: null })
+    await replacePageEntries(db, nb.id, page.id, lines)
+  }
+  return nb
 }

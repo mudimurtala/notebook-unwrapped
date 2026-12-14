@@ -10,3 +10,15 @@
   from = "/*"
   to = "/index.html"
   status = 200
+
+# Hashed build files never change, so phones can keep them for a year (fewer bytes on mobile data).
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# The sample notebook file changes only with a deploy; let browsers and the CDN reuse it.
+[[headers]]
+  for = "/sample/notebook.json"
+  [headers.values]
+    Cache-Control = "public, max-age=3600"

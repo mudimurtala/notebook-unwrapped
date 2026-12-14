@@ -3,6 +3,7 @@ import type { Db } from '../../db/repo'
 import type { Deps } from './api'
 import { geminiReader } from './read-page'
 import { geminiWriter } from './write-story'
+import { geminiRouter } from './ask-router'
 
 /**
  * Live AI calls allowed per Lagos day across the app (ADR 0007). Override with NU_AI_DAILY_CAP.
@@ -17,6 +18,7 @@ export function liveDeps(): Deps {
     db: db as unknown as Db,
     read: geminiReader,
     write: geminiWriter,
+    route: geminiRouter,
     now: () => new Date(),
     dailyCap: Number.isInteger(cap) && cap >= 0 ? cap : DEFAULT_DAILY_CAP,
   }

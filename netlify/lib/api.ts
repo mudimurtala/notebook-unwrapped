@@ -14,13 +14,18 @@ import * as repo from '../../db/repo'
 import { fail, json, readJson, readUpload } from './http'
 import type { PageReader } from './read-page'
 import type { StoryWriter } from './write-story'
+import type { AskRouter } from './ask-router'
+import { phrase, type Answer } from '../../src/core/ask/answer'
+import type { AskCall } from '../../src/core/ask/calls'
+import { routeQuestion } from '../../src/core/ask/route'
+import { SAMPLE } from '../../src/core/unwrap/sample'
 import { factsKey, type Facts } from '../../src/core/unwrap/facts'
 import { buildStory, type Story } from '../../src/core/unwrap/story'
 
 // Request handlers for the notebook API. Functions in netlify/functions are one-line wrappers around these,
 // so tests can call them with a test database and a fake reader.
 
-export type Deps = { db: repo.Db; read: PageReader; write: StoryWriter; now: () => Date; dailyCap: number }
+export type Deps = { db: repo.Db; read: PageReader; write: StoryWriter; route: AskRouter; now: () => Date; dailyCap: number }
 
 export const OWNER_HEADER = 'x-owner-key'
 
@@ -194,4 +199,46 @@ export async function handleUnwrap(req: Request, deps: Deps, slug: string | unde
   }
   await repo.saveReview(deps.db, { notebookId: owned.notebook.id, language, factsJson: facts, storyJson: story, model })
   return json({ facts, story, cached: false })
+}
+
+/**
+ * POST /api/notebooks/:slug/ask {question, language}. Our rules first (free, instant); only if they are unsure,
+ * the model picks one call from a fixed menu (within the daily cap). The answer's numbers always come from SQL.
+ * The sample notebook is open to anyone, so judges can ask it without making a notebook.
+ */
+export async function handleAsk(req: Request, deps: Deps, slug: string | undefined) {
+  if (req.method !== 'POST') return fail(405, 'Use POST.')
+  let notebook
+  if (slug === SAMPLE.slug) {
+    notebook = await repo.ensureSample(deps.db)
+  } else {
+    const owned = await ownedNotebook(req, deps, slug)
+    if ('error' in owned) return owned.error
+    notebook = owned.notebook
+  }
+  const body = (await readJson(req)) as { question?: unknown; language?: unknown } | null
+  const question = typeof body?.question === 'string' ? body.question.trim() : ''
+  if (!question) return fail(400, 'Type a question first.')
+  if (question.length > 200) return fail(400, 'Keep the question short, under 200 letters.')
+  const language: 'pidgin' | 'english' = body?.language === 'english' ? 'english' : body?.language === 'pidgin' ? 'pidgin' : notebook.language
+
+  const today = lagosDay(deps.now())
+  const items = await repo.itemNames(deps.db, notebook.id)
+  let call: AskCall | null = routeQuestion(question, items, today)
+  let source: 'rules' | 'ai' | 'none' = call ? 'rules' : 'none'
+  if (!call) {
+    const slot = await repo.reserveAiCall(deps.db, today, deps.dailyCap)
+    if (slot.allowed) {
+      const routed = await deps.route({ question, items, today, model: AI_MODELS.main })
+      if (routed.estCredits) await repo.addAiCredits(deps.db, today, routed.estCredits)
+      if (routed.ok) {
+        call = routed.call
+        source = 'ai'
+      }
+    }
+  }
+  const finalCall: AskCall = call ?? { tool: 'unknown' }
+  const result = await repo.runAsk(deps.db, notebook.id, finalCall)
+  const answer: Answer = phrase(finalCall, result, language)
+  return json({ question, call: finalCall, answer, source })
 }

@@ -3,6 +3,7 @@ import { testDb } from '../../test/db'
 import type { Db } from '../../db/repo'
 import {
   handleCreateNotebook,
+  handleAsk,
   handleDeletePage,
   handleNotebook,
   handleReadPage,
@@ -13,6 +14,7 @@ import {
 } from './api'
 import { parseModelText, type PageReader } from './read-page'
 import type { StoryWriter } from './write-story'
+import { parseRoute, type AskRouter } from './ask-router'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const body = (r: Response): Promise<any> => r.json()
@@ -46,12 +48,19 @@ const goodWriter: StoryWriter = async ({ model }) => {
   }
 }
 
+let routes = 0
+const fakeRouter: AskRouter = async () => {
+  routes++
+  return { ok: true, call: { tool: 'top_items', kind: 'expense', limit: 2, from: null, to: null }, estCredits: 0.03 }
+}
+
 let db: Db
 let deps: Deps
 beforeEach(async () => {
   db = await testDb()
   writes = 0
-  deps = { db, read: goodReader, write: goodWriter, now: () => new Date('2026-12-13T10:00:00Z'), dailyCap: 3 }
+  routes = 0
+  deps = { db, read: goodReader, write: goodWriter, route: fakeRouter, now: () => new Date('2026-12-13T10:00:00Z'), dailyCap: 3 }
 })
 
 const post = (body: unknown) =>
@@ -303,5 +312,69 @@ describe('unwrap', () => {
     const capped = await body(await unwrap(nb.ownerKey, nb.slug, 'pidgin'))
     expect(capped.story.source).toBe('template')
     expect(writes).toBe(0)
+  })
+})
+
+describe('ask your notebook', () => {
+  const ask = (key: string | null, slug: string, question: string, language = 'english') =>
+    handleAsk(new Request('http://x/api', { method: 'POST', headers: key ? { 'x-owner-key': key } : {}, body: JSON.stringify({ question, language }) }), deps, slug)
+
+  it('lets anyone ask the sample notebook, answered by our own rules with no AI', async () => {
+    const res = await ask(null, 'sample-mama-bisi', 'What sold the most?')
+    expect(res.status).toBe(200)
+    const b = await body(res)
+    expect(b.source).toBe('rules')
+    expect(b.answer.text).toBe('Rice brought in the most: ₦273,000.')
+    expect(b.answer.rows.map((r: { label: string }) => r.label)).toEqual(['Rice', 'Maggi', 'Semovita'])
+    expect(b.answer.how).toBe('Ranked items by sales in the whole notebook.')
+    expect(routes).toBe(0)
+    // asking again does not seed the sample twice
+    const again = await body(await ask(null, 'sample-mama-bisi', 'How much did I sell in total?'))
+    expect(again.answer.figure.value).toBe('₦519,100')
+  })
+
+  it('keeps real notebooks private', async () => {
+    const nb = await newNotebook()
+    expect((await ask(null, nb.slug, 'What sold the most?')).status).toBe(403)
+    expect((await ask('wrong', nb.slug, 'What sold the most?')).status).toBe(403)
+    expect((await ask(nb.ownerKey, 'nope-abc234', 'What sold the most?')).status).toBe(404)
+  })
+
+  it('asks the model only when our rules are unsure, and counts it against the daily cap', async () => {
+    const nb = await newNotebook()
+    const read = await body(await handleReadPage(withKey(nb.ownerKey, { method: 'POST', body: photo() }), deps, nb.slug))
+    const lines = read.drafts.map(({ key: _k, confidence: _c, note: _n, ...l }: Record<string, unknown>) => l)
+    await handleSavePageLines(withKey(nb.ownerKey, { method: 'PUT', body: JSON.stringify({ lines }) }), deps, nb.slug, read.pageId)
+
+    const ai = await body(await ask(nb.ownerKey, nb.slug, 'abeg tell me where my money dey waka go'))
+    expect(ai.source).toBe('ai')
+    expect(ai.call).toEqual({ tool: 'top_items', kind: 'expense', limit: 2, from: null, to: null })
+    expect(ai.answer.rows.length).toBe(2)
+    expect(routes).toBe(1)
+
+    deps.dailyCap = 2 // the read above used one call, the question another: the cap is reached now
+    const capped = await body(await ask(nb.ownerKey, nb.slug, 'abeg tell me where my money dey waka go'))
+    expect(capped.source).toBe('none')
+    expect(capped.answer.text).toMatch(/did not understand/)
+    expect(routes).toBe(1)
+  })
+
+  it('refuses empty and long questions', async () => {
+    expect((await ask(null, 'sample-mama-bisi', '  ')).status).toBe(400)
+    expect((await ask(null, 'sample-mama-bisi', 'x'.repeat(201))).status).toBe(400)
+  })
+})
+
+describe('parseRoute', () => {
+  const items = ['Rice', 'Maggi']
+  it('accepts a menu call and keeps only the trader\'s own item names', () => {
+    expect(parseRoute('{"call":{"tool":"item","item":"rice"}}', items, 0)).toEqual({ ok: true, call: { tool: 'item', item: 'Rice' }, estCredits: 0 })
+    expect(parseRoute('{"call":{"tool":"item","item":"Beer"}}', items, 0)).toEqual({ ok: true, call: { tool: 'unknown' }, estCredits: 0 })
+    expect(parseRoute('{"call":{"tool":"total","kind":"sale","item":"Beer","from":null,"to":null}}', items, 0)).toMatchObject({ ok: true, call: { tool: 'total', item: null } })
+  })
+  it('refuses anything off the menu', () => {
+    expect(parseRoute('{"call":{"tool":"sql","query":"DROP TABLE entries"}}', items, 0).ok).toBe(false)
+    expect(parseRoute('not json', items, 0).ok).toBe(false)
+    expect(parseRoute('{"call":{"tool":"top_items","kind":"sale","limit":50}}', items, 0).ok).toBe(false)
   })
 })

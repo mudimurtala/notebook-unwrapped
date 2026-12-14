@@ -123,6 +123,7 @@ export default function UnwrapScreen(props: Props) {
           closeLabel={isSample ? 'Close sample' : 'Back to notebook'}
           onFinish={isSample ? () => navigate('/') : back}
           finishLabel={isSample ? 'Start my notebook' : 'Back to notebook'}
+          onAsk={() => navigate(slug ? `/n/${slug}/ask` : '/sample/ask')}
         />
       )}
     </main>

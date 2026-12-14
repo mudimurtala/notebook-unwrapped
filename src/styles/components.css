@@ -135,7 +135,7 @@ body { margin: 0; background: var(--paper); color: var(--text); font-family: var
 /* Screen top bar for pages opened from a list (back, title, options). Stays put while the page scrolls. */
 .nu-topbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: var(--space-2); min-height: 64px; margin: 0 calc(-1 * var(--space-4)); padding: var(--space-2) var(--space-2); background: var(--paper); border-bottom: 1px solid var(--rule); }
 .nu-topbar__title { margin: 0; font: 700 18px/24px var(--font-sans); color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.nu-topbar__meta { margin: 0; font: 400 13px/18px var(--font-sans); color: var(--text-muted); }
+.nu-topbar__meta { margin: 0; font: 400 13px/18px var(--font-sans); color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nu-iconbtn { appearance: none; flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: var(--radius-pill); background: none; color: var(--ink); font: 400 28px/1 var(--font-sans); cursor: pointer; }
 .nu-iconbtn:active { background: var(--paper-raised); }
 .nu-iconbtn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
@@ -320,3 +320,26 @@ body { margin: 0; background: var(--paper); color: var(--text); font-family: var
 @media (prefers-reduced-motion: reduce) { .nu-float__item { animation: none !important; } }
 .nu-iconbtn--sound { font-size: 20px; width: 40px; }
 .nu-story .nu-btn--unwrap.nu-btn--block { padding-inline: var(--space-3); font-size: 17px; white-space: nowrap; }
+
+/* Ask your notebook */
+.nu-chips { display: flex; gap: var(--space-2); overflow-x: auto; scrollbar-width: none; margin-inline: calc(-1 * var(--space-4)); padding: 2px var(--space-4) 6px; }
+.nu-chips::-webkit-scrollbar { display: none; }
+.nu-chip { flex: none; appearance: none; border: 1.5px solid var(--line); background: var(--paper-raised); color: var(--ink); border-radius: var(--radius-pill); min-height: 40px; padding: 0 var(--space-4); font: 600 14px/20px var(--font-sans); cursor: pointer; white-space: nowrap; }
+.nu-chip:disabled { opacity: .5; }
+.nu-chip:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.nu-bubble { justify-self: end; max-width: 85%; margin: 0; background: var(--ink); color: var(--on-ink); padding: var(--space-2) var(--space-4); border-radius: 18px 18px 4px 18px; font: 500 15px/22px var(--font-sans); overflow-wrap: anywhere; }
+.nu-answer { position: relative; max-width: 100%; background-color: var(--paper-raised); border-radius: 4px 18px 18px 18px; box-shadow: var(--shadow-page); padding: var(--space-3) var(--space-4) var(--space-3) calc(var(--margin-x) + var(--space-3)); display: grid; gap: var(--space-2); }
+.nu-answer::before { content: ""; position: absolute; top: 0; bottom: 0; left: var(--margin-x); width: 1.5px; background: var(--margin); }
+.nu-answer__figure { display: grid; }
+.nu-answer__value { font: 700 34px/1.15 var(--font-hand); color: var(--ink); overflow-wrap: anywhere; }
+.nu-answer__label { font: 500 13px/18px var(--font-sans); color: var(--text-muted); }
+.nu-answer__text { margin: 0; font: 500 16px/24px var(--font-sans); color: var(--text); }
+.nu-answer__rows { list-style: none; margin: 0; padding: 0; display: grid; }
+.nu-answer__rows li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: var(--space-2); align-items: center; min-height: 36px; border-bottom: 1px solid var(--rule); }
+.nu-answer__rowlabel { font: 400 18px/22px var(--font-hand); color: var(--ink); overflow-wrap: anywhere; }
+.nu-answer__rows b { font: 700 15px/20px var(--font-sans); color: var(--text); font-variant-numeric: tabular-nums; }
+.nu-answer__how { margin: 0; font: 400 12px/17px var(--font-sans); color: var(--text-muted); }
+.nu-askbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; background: var(--paper); border-top: 1px solid var(--rule); padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom)); }
+.nu-askbar__inner { max-width: calc(var(--column-max) - 2 * var(--space-4)); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); }
+.nu-sample__link { appearance: none; border: 0; background: none; color: inherit; padding: 6px 0 0; font: 600 14px/20px var(--font-sans); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; min-height: 32px; }
+.nu-topbar__title--sm { font-size: 16px; line-height: 22px; }

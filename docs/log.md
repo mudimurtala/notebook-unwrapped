@@ -2,6 +2,14 @@
 
 Newest first. Each entry: date (Lagos time), what changed, why.
 
+## 2026-12-14, Day 3: Ask your notebook, llms.txt, cache headers
+
+- Ask your notebook (ADR 0011): six fixed SQL queries, our own Pidgin and English rules first, Flash Lite only to pick a call from the menu when the rules are unsure. `POST /api/notebooks/:slug/ask`. Screen at `/n/:slug/ask` (from the notebook) and `/sample/ask` (from the home screen and the sample unwrap's last slide): tappable questions, chat bubbles, answer cards on notebook paper with the big number in biro blue, item pictures and a "how I counted" line.
+- Sample notebook seeded into the database on first ask, read-only, created by one request only.
+- `public/llms.txt` describes the app and the API for agents, with a curl example on the sample. Cache headers: hashed assets immutable for a year, the sample file for an hour (not the SPA pages, so a deploy is never hidden).
+- Tests: 118. New: 23 question phrasings, date and item matching, answer wording, every ask query against real migrations, injection as an item, sample access without a key, privacy of real notebooks, AI fallback and the cap, menu-only parsing of model output. Playwright: sample ask from the home screen, five typed questions, an unknown one, English, ask from the unwrap's last slide, a real notebook, another phone refused.
+- Caught before hand-over: the newest answer scrolled behind the ask bar; the header title was cut off by the language toggle.
+
 ## 2026-12-14, item pictures and sound
 
 Mudi asked for more of the feel of YouTube Recap and Spotify Wrapped: pictures of the items, and gentle sound.

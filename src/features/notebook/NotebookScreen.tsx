@@ -242,6 +242,11 @@ export default function NotebookScreen({ slug, pageId }: { slug: string; pageId?
                 Unwrap my notebook
               </button>
             )}
+            {view.pages.length > 0 && (
+              <button type="button" className="nu-btn nu-btn--secondary nu-btn--block" onClick={() => navigate(`/n/${slug}/ask`)}>
+                Ask your notebook
+              </button>
+            )}
             {view.readsLeftToday <= 5 && (
               <p className="small m-0 text-center text-text-muted">
                 {view.readsLeftToday === 0 ? "Today's free reading limit is reached. Try again tomorrow." : `${view.readsLeftToday} free reads left today.`}

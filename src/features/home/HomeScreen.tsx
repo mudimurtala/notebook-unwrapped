@@ -37,6 +37,7 @@ export default function HomeScreen() {
         <div className="min-w-0">
           <h2 id="sample-title" className="nu-sample__title">See it first</h2>
           <p className="nu-sample__text">Unwrap Mama Bisi's sample notebook. No photo needed.</p>
+          <button type="button" className="nu-sample__link" onClick={() => navigate('/sample/ask')}>Or ask it a question</button>
         </div>
         <button type="button" className="nu-btn nu-btn--unwrap" onClick={() => navigate('/sample')}>Unwrap</button>
       </section>

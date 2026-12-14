@@ -16,12 +16,13 @@ type Props = {
   closeLabel: string
   onFinish: () => void
   finishLabel: string
+  onAsk?: () => void
 }
 
 const SLIDE_MS = 6500
 
 /** Story slides like a status: tap right for next, left for back, hold to pause. The last slide is the share card. */
-export function StoryViewer({ facts, story, language, switching, sound, onLanguage, onClose, closeLabel, onFinish, finishLabel }: Props) {
+export function StoryViewer({ facts, story, language, switching, sound, onLanguage, onClose, closeLabel, onFinish, finishLabel, onAsk }: Props) {
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
   const [card, setCard] = useState<{ url: string; canvas: HTMLCanvasElement } | null>(null)
@@ -163,6 +164,11 @@ export function StoryViewer({ facts, story, language, switching, sound, onLangua
                 <button type="button" className="nu-btn nu-btn--on-cover" onClick={() => setIndex(0)}>Watch again</button>
                 <button type="button" className="nu-btn nu-btn--on-cover" onClick={onFinish}>{finishLabel}</button>
               </div>
+              {onAsk && (
+                <button type="button" className="nu-btn nu-btn--quiet nu-btn--block" style={{ color: '#fff' }} onClick={onAsk}>
+                  {language === 'pidgin' ? 'Ask this notebook question' : 'Ask this notebook a question'}
+                </button>
+              )}
             </div>
           </>
         ) : (

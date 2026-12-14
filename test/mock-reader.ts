@@ -1,5 +1,6 @@
 import { parseModelText, type PageReader } from '../netlify/lib/read-page'
 import type { StoryWriter } from '../netlify/lib/write-story'
+import type { AskRouter } from '../netlify/lib/ask-router'
 
 // A stand-in for the AI so the app can run and be tested without spending credits.
 // Photos return the real shopping list read (with the Garri misread); voice notes return the Hausa note.
@@ -56,3 +57,6 @@ export const mockWriter: StoryWriter = async ({ model }) => {
   await new Promise((r) => setTimeout(r, 800))
   return { ok: false, error: 'mock writer', model, estCredits: 0 }
 }
+
+// A stand-in question router: always unsure, so only our own rules answer in dev mode (free).
+export const mockRouter: AskRouter = async () => ({ ok: false, error: 'mock router', estCredits: 0 })

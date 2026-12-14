@@ -1,0 +1,33 @@
+# Notebook Unwrapped
+
+> A Nigerian trader photographs a handwritten sales notebook page or sends a voice note in Pidgin, Yoruba, Hausa or English. AI reads it into ledger lines, the trader checks every line, and the lines are saved to Netlify Database. Then the trader unwraps a Wrapped-style year in review and can ask the notebook questions. Every number comes from SQL; AI only reads pages and writes words.
+
+Built for Netlify Unwrapped 2026 (Week 2) with Netlify AI Gateway and Netlify Database. Source: https://github.com/mudimurtala/notebook-unwrapped
+
+## Try it without an account
+
+- [Sample unwrap](https://notebook-unwrapped.netlify.app/sample): Mama Bisi Provisions, 30 lines over 7 pages.
+- [Ask the sample](https://notebook-unwrapped.netlify.app/sample/ask): questions answered from fixed SQL.
+
+## API for agents
+
+All endpoints are JSON over HTTPS. A notebook belongs to whoever holds its owner key, returned once at creation; send it as the `x-owner-key` header. The sample notebook `sample-mama-bisi` can be asked without a key.
+
+- `POST /api/notebooks` with `{"shopName": "Mama Bisi Provisions", "language": "pidgin" | "english"}` creates a notebook and returns `{slug, ownerKey}`.
+- `GET /api/notebooks/{slug}` returns pages, confirmed lines (money in kobo) and totals.
+- `POST /api/notebooks/{slug}/pages` with multipart field `file` (a photo or a voice note, at most 4.5 MB) reads a page into draft lines. Nothing is saved yet.
+- `PUT /api/notebooks/{slug}/pages/{pageId}/lines` with `{"lines": [...]}` saves the checked lines.
+- `POST /api/notebooks/{slug}/ask` with `{"question": "Wetin I sell pass?", "language": "pidgin"}` answers from one of six fixed queries (total, top_items, item, best_day, days, profit) and returns the call it ran, so the answer can be checked.
+- `POST /api/notebooks/{slug}/unwrap` with `{"language": "english"}` returns the SQL facts and the story slides.
+
+Example:
+
+```
+curl -s https://notebook-unwrapped.netlify.app/api/notebooks/sample-mama-bisi/ask \
+  -H 'content-type: application/json' \
+  -d '{"question": "What sold the most?", "language": "english"}'
+```
+
+## Limits
+
+AI calls are capped per day across the app (reads, stories and unusual questions); common questions are answered by rules with no AI. Photos and voice notes are never stored.
