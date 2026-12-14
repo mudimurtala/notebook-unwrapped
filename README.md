@@ -8,6 +8,8 @@ A Nigerian trader snaps a page of her sales notebook, or sends a voice note in P
 
 **[Watch the demo video](https://drive.google.com/file/d/1qN-TiI4Chr-Zd6pX3C4DQ_U51tlrihF6/view?usp=sharing)** (5 minutes, recorded on a phone on the live app)
 
+https://github.com/user-attachments/assets/1147719c-298a-42d4-9711-109db6e3e9cc
+
 ![Five phone screens: the home page, the wrapped exercise book, the top seller podium, the share card and Ask your notebook](docs/screenshots/phones.png)
 
 ## The story behind this
