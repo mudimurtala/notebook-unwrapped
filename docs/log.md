@@ -2,6 +2,12 @@
 
 Newest first. Each entry: date (Lagos time), what changed, why.
 
+## 2026-12-14, the README story, and no paid deploy for docs
+
+- README rewritten in the VeriRx format Mudi likes: the story behind this (keeping the books for his father's spare parts shop, then as a record keeper in another), what it does, try it in 30 seconds, a table of every place AI Gateway and Netlify Database are used, "Made for the phone in her hand" (mobile first), built for agents, built with care, getting started, honest limitations. Screenshots in `docs/screenshots/` are taken from the real app with the sample notebook.
+- `netlify.toml` gets a build `ignore` rule: a push that only changes README.md, docs/, AGENTS.md, CLAUDE.md or LICENSE skips the build, so README updates after release (like adding the demo video) never cost a 15 credit production deploy. Checked on real git history: docs only skips, any app change (including public/llms.txt) still builds.
+- Credits on Dec 14 evening: 113.7 of 300 left (deploys 75, AI 53.2, compute 47.3, bandwidth 6.7, web requests 4.1). Today's ~26 was mostly the database staying awake during long preview checks, about 2 was AI.
+
 ## 2026-12-14, unwrap fits any desktop screen, and a back arrow in the notebook
 
 Mudi's laptop runs Windows at 150% scaling, so Chrome's page is about 1280 x 633. There the story card shrank with the window to about 327 x 545, shorter than any phone, and slide pictures ran into the words (the page stack, the podium, the spend bars) and the share card covered its buttons. Reproduced exactly with that size and pixel ratio.
