@@ -50,6 +50,10 @@ describe('unwrap facts from SQL', () => {
     expect(f.mostOften).toEqual({ item: 'Maggi', amountKobo: k(28500), times: 3 })
     expect(f.biggestSale).toEqual({ item: 'rice', amountKobo: k(72000) })
     expect(f.busiestDay).toEqual({ date: '2026-12-11', salesKobo: k(91000) })
+    expect(f.dailySales).toEqual([
+      { date: '2026-12-10', salesKobo: k(85500) },
+      { date: '2026-12-11', salesKobo: k(91000) },
+    ])
   })
 
   it('handles a notebook with only expenses, and an empty one', async () => {
@@ -59,6 +63,7 @@ describe('unwrap facts from SQL', () => {
     expect(f.mostOften).toBeNull()
     expect(f.biggestSale).toBeNull()
     expect(f.busiestDay).toBeNull()
+    expect(f.dailySales).toEqual([])
     expect(f.days).toBe(1)
 
     const empty = await repo.createNotebook(db, { slug: 'empty-abc234', shopName: 'Empty', language: 'english', ownerKeyHash: 'h' })

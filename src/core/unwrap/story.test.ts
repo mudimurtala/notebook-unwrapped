@@ -22,6 +22,7 @@ const facts = (over: Partial<Facts> = {}): Facts => ({
   days: 3,
   firstDate: '2026-12-01',
   lastDate: '2026-12-11',
+  dailySales: [{ date: '2026-12-10', salesKobo: k(85500) }, { date: '2026-12-11', salesKobo: k(91000) }],
   ...over,
 })
 

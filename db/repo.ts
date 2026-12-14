@@ -120,7 +120,7 @@ export async function unwrapFacts(db: Db, notebook: { id: string; shopName: stri
   const base = sql`notebook_id = ${id} AND confirmed`
   const day = sql`coalesce(entry_date, (created_at AT TIME ZONE 'Africa/Lagos')::date)`
 
-  const [totals, top, often, biggest, busiest, span] = await Promise.all([
+  const [totals, top, often, biggest, busiest, span, daily] = await Promise.all([
     db.execute(sql`
       SELECT
         coalesce(sum(amount_kobo) FILTER (WHERE kind = 'sale'), 0) AS sales,
@@ -149,6 +149,11 @@ export async function unwrapFacts(db: Db, notebook: { id: string; shopName: stri
     db.execute(sql`
       SELECT count(DISTINCT ${day}) AS days, min(${day})::text AS first, max(${day})::text AS last
       FROM entries WHERE ${base}`),
+    db.execute(sql`
+      SELECT day, amount FROM (
+        SELECT ${day}::text AS day, sum(amount_kobo) AS amount FROM entries
+        WHERE ${base} AND kind = 'sale' GROUP BY 1 ORDER BY 1 DESC LIMIT 14
+      ) recent ORDER BY day`),
   ])
 
   const t = rowsOf(totals)[0] ?? {}
@@ -175,6 +180,7 @@ export async function unwrapFacts(db: Db, notebook: { id: string; shopName: stri
     days: num(sp.days),
     firstDate: (sp.first as string | null) ?? null,
     lastDate: (sp.last as string | null) ?? null,
+    dailySales: rowsOf(daily).map((r) => ({ date: String(r.day), salesKobo: num(r.amount) })),
   }
 }
 

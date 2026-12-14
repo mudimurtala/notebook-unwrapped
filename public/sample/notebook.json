@@ -57,7 +57,29 @@
     },
     "days": 6,
     "firstDate": "2026-12-01",
-    "lastDate": "2026-12-06"
+    "lastDate": "2026-12-06",
+    "dailySales": [
+      {
+        "date": "2026-12-02",
+        "salesKobo": 11370000
+      },
+      {
+        "date": "2026-12-03",
+        "salesKobo": 5790000
+      },
+      {
+        "date": "2026-12-04",
+        "salesKobo": 19550000
+      },
+      {
+        "date": "2026-12-05",
+        "salesKobo": 9540000
+      },
+      {
+        "date": "2026-12-06",
+        "salesKobo": 5660000
+      }
+    ]
   },
   "stories": {
     "pidgin": {

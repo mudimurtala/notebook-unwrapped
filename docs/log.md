@@ -2,6 +2,16 @@
 
 Newest first. Each entry: date (Lagos time), what changed, why.
 
+## 2026-12-14, unwrap made playful; credits checked
+
+Mudi found the unwrap good but plain next to Spotify Wrapped and YouTube Recap, with the top half of every slide empty, and the slides turned light green in his phone's dark mode. Research (Spotify Wrapped 2026, YouTube Recap, Deezer, Amazon Music, Apple Replay): every card is a picture, and the best moments are games (YouTube's scratch-off trivia, Spotify's trading cards and receipts). He chose three of four ideas:
+- Scratch card: total sales under silver foil on a gold "Notebook recharge" card, like a recharge card; scratch with a finger (from anywhere on the card) or tap "Scratch am for me", then the naira counts up.
+- Guess your top seller: three of the trader's own items; after the guess, a podium of the top three. The headline that gives the answer away waits until the guess.
+- A picture on every slide from SQL numbers: a dealt stack of pages, tally marks the way traders count, a swinging price tag for the biggest sale, sales per day with the busiest in gold (new `dailySales` aggregate), bars for where the money went, money in against money out, and a turning sunburst behind the personality stamp.
+- Game slides do not move on by themselves until played. The story keeps its deep green and gold in Night market. The gold strip at the top right (it sat behind the language toggle) is gone.
+- Two bugs caught by the finger-scratch browser test before hand-over: the tap areas sat above the card, and a stroke starting on the tilted card's edge never reached the foil.
+- Credits: 140 of 300 left (ADR 0007 amendment). Daily AI cap now 8.
+
 ## 2026-12-13, Day 2: the unwrap
 
 - Facts by SQL on Netlify Database (`unwrapFacts`, six aggregates, tested against real migrations in PGlite). Story plan, figures and the trader personality in `src/core/unwrap` (ADR 0010). Words from Flash Lite, any caption with a digit replaced by our template; templates in Pidgin and English so the unwrap works with no AI at all.

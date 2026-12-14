@@ -18,6 +18,8 @@ export const FactsSchema = z.object({
   mostOften: ItemTotal.nullable(),
   biggestSale: z.object({ item: z.string(), amountKobo: z.number().int() }).nullable(),
   busiestDay: z.object({ date: z.string(), salesKobo: z.number().int() }).nullable(),
+  /** Sales per day for the latest days that had sales, oldest first (at most 14). Drives the busiest day chart. */
+  dailySales: z.array(z.object({ date: z.string(), salesKobo: z.number().int() })).default([]),
   days: z.number().int(),
   firstDate: z.string().nullable(),
   lastDate: z.string().nullable(),

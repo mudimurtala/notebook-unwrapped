@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Facts } from '../../core/unwrap/facts'
 import type { Language, Story } from '../../core/unwrap/story'
 import { drawShareCard, shareCard } from './shareCard'
+import { isInteractive, SlideVisual } from './visuals'
 
 type Props = {
   facts: Facts
@@ -23,6 +24,7 @@ export function StoryViewer({ facts, story, language, switching, onLanguage, onC
   const [paused, setPaused] = useState(false)
   const [card, setCard] = useState<{ url: string; canvas: HTMLCanvasElement } | null>(null)
   const [shareNote, setShareNote] = useState<string | null>(null)
+  const [played, setPlayed] = useState<Set<string>>(new Set())
   const held = useRef(false)
   const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   const slides = story.slides
@@ -60,7 +62,9 @@ export function StoryViewer({ facts, story, language, switching, onLanguage, onC
     setShareNote(result === 'downloaded' ? 'Card saved. Post it on your WhatsApp Status from your gallery.' : null)
   }
 
-  const auto = !reduced && !last && !paused
+  const waiting = isInteractive(slide.id, facts) && !played.has(slide.id)
+  const markPlayed = (id: string) => setPlayed((s) => new Set(s).add(id))
+  const auto = !reduced && !last && !paused && !waiting
 
   return (
     <div className="nu-story" role="dialog" aria-modal="true" aria-label={`${facts.shopName}, notebook unwrapped`}>
@@ -110,12 +114,17 @@ export function StoryViewer({ facts, story, language, switching, onLanguage, onC
         </div>
       )}
 
-      <div className={`nu-story__slide nu-story__slide--${slide.id}`} key={`${slide.id}-${language}`} aria-live="polite">
+      <div className={`nu-story__slide nu-story__slide--${slide.id}${waiting ? ' nu-story__slide--play' : ''}`} key={`${slide.id}-${language}`} aria-live="polite">
         {slide.id === 'personality' ? (
           <>
-            <p className="nu-story__kicker">{language === 'pidgin' ? 'Which kind trader you be?' : 'What kind of trader are you?'}</p>
-            <div className="nu-stamp">{story.personality.name}</div>
-            <p className="nu-story__line">{story.personality.line}</p>
+            <div className="nu-story__visual">
+              <SlideVisual id="personality" facts={facts} lang={language} onDone={() => undefined} />
+              <div className="nu-stamp">{story.personality.name}</div>
+            </div>
+            <div className="nu-story__text">
+              <p className="nu-story__kicker">{language === 'pidgin' ? 'Which kind trader you be?' : 'What kind of trader are you?'}</p>
+              <p className="nu-story__line">{story.personality.line}</p>
+            </div>
           </>
         ) : last ? (
           <>
@@ -137,14 +146,21 @@ export function StoryViewer({ facts, story, language, switching, onLanguage, onC
           </>
         ) : (
           <>
-            {slide.figure && (
-              <div className="nu-story__figure">
-                <span className="nu-story__value">{slide.figure.value}</span>
-                <span className="nu-story__label">{slide.figure.label}</span>
+            <div className={`nu-story__visual${isInteractive(slide.id, facts) ? ' nu-story__visual--play' : ''}`}>
+              <SlideVisual id={slide.id} facts={facts} lang={language} onDone={() => markPlayed(slide.id)} />
+            </div>
+            {!waiting && (
+              <div className="nu-story__text">
+                {slide.figure && slide.id !== 'biggest_sale' && (
+                  <div className="nu-story__figure">
+                    {slide.id !== 'sales_total' && <span className="nu-story__value">{slide.figure.value}</span>}
+                    <span className="nu-story__label">{slide.figure.label}</span>
+                  </div>
+                )}
+                <h2 className="nu-story__headline">{slide.headline}</h2>
+                <p className="nu-story__line">{slide.line}</p>
               </div>
             )}
-            <h2 className="nu-story__headline">{slide.headline}</h2>
-            <p className="nu-story__line">{slide.line}</p>
           </>
         )}
       </div>
