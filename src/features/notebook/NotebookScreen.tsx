@@ -27,6 +27,7 @@ export default function NotebookScreen({ slug, pageId }: { slug: string; pageId?
   const [deletingPage, setDeletingPage] = useState<{ id: string; number: number } | null>(null)
   const [toast, setToast] = useState<{ text: string; error?: boolean } | null>(null)
   const [saving, setSaving] = useState(false)
+  const [discardAsked, setDiscardAsked] = useState(0)
 
   const load = useCallback(async () => {
     if (!ownerKey) return
@@ -202,7 +203,17 @@ export default function NotebookScreen({ slug, pageId }: { slug: string; pageId?
       ) : (
         <header className="nu-nb__head flex items-start justify-between gap-3 pt-6 pb-4">
           <div className="min-w-0">
-            <button type="button" className="nu-btn nu-btn--quiet -ml-3" style={{ minHeight: 40 }} onClick={() => navigate('/')}>All notebooks</button>
+            {/* Back one step: from the notebook to all notebooks; from checking a photo or lines, to the notebook. */}
+            {stage.kind === 'view' && (
+              <button type="button" className="nu-backlink" onClick={() => navigate('/')}><span aria-hidden="true">‹</span>All notebooks</button>
+            )}
+            {stage.kind === 'preview' && (
+              <button type="button" className="nu-backlink" onClick={dropCapture}><span aria-hidden="true">‹</span>Back to notebook</button>
+            )}
+            {stage.kind === 'review' && (
+              <button type="button" className="nu-backlink" onClick={() => setDiscardAsked((n) => n + 1)}><span aria-hidden="true">‹</span>Back to notebook</button>
+            )}
+            {stage.kind === 'reading' && <span className="nu-backlink" aria-hidden="true" style={{ visibility: 'hidden' }}>‹</span>}
             <h1 className="title-1 m-0 break-words text-text">{view?.notebook.shopName ?? ' '}</h1>
           </div>
           {view && stage.kind === 'view' && (
@@ -245,6 +256,7 @@ export default function NotebookScreen({ slug, pageId }: { slug: string; pageId?
           saving={saving}
           onSave={(lines) => void save(lines)}
           onDiscard={dropCapture}
+          discardAsked={discardAsked}
         />
       )}
 

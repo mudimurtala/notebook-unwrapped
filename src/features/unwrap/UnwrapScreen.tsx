@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Facts } from '../../core/unwrap/facts'
 import type { Language, Story } from '../../core/unwrap/story'
 import { api, type UnwrapView } from '../../lib/api'
@@ -28,6 +28,24 @@ export default function UnwrapScreen(props: Props) {
   const [switching, setSwitching] = useState(false)
   const [sound] = useState(() => new StorySound())
   const [year] = useState(() => String(new Date().getFullYear()))
+
+  // On a desktop the story card is drawn at one size and scaled to fit the window (see desktop.css).
+  const stage = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const el = stage.current
+    if (!el) return
+    const fit = () => {
+      const css = getComputedStyle(el)
+      const w = Number.parseFloat(css.getPropertyValue('--story-w')) || 400
+      const h = Number.parseFloat(css.getPropertyValue('--story-h')) || 720
+      // Room for the keys hint under the card and the arrows beside it; never more than a little larger.
+      const scale = Math.min(1.2, (window.innerHeight - 88) / h, (window.innerWidth - 240) / w)
+      el.style.setProperty('--story-scale', String(Math.max(0.5, scale)))
+    }
+    fit()
+    window.addEventListener('resize', fit)
+    return () => window.removeEventListener('resize', fit)
+  })
 
   // Sound stops when the unwrap closes.
   useEffect(() => () => sound.stop(), [sound])
@@ -77,7 +95,7 @@ export default function UnwrapScreen(props: Props) {
 
   if (!isSample && !ownerKey) {
     return (
-      <main className="nu-unwrap">
+      <main className="nu-unwrap" ref={stage}>
         <section className="nu-unwrap__message">
           <h1 className="title-1 m-0">This notebook is on another phone</h1>
           <button type="button" className="nu-btn nu-btn--unwrap" onClick={() => navigate('/sample')}>Try the sample notebook</button>
@@ -87,7 +105,7 @@ export default function UnwrapScreen(props: Props) {
   }
 
   return (
-    <main className="nu-unwrap">
+    <main className="nu-unwrap" ref={stage}>
       {error && (
         <section className="nu-unwrap__message" role="alert">
           <h1 className="title-2 m-0">{error.empty ? 'Nothing to unwrap yet' : 'The unwrap did not load'}</h1>

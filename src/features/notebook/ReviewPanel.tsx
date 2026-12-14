@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { BottomSheet } from '../../components/BottomSheet'
 import { ImageViewer } from '../../components/ImageViewer'
 import { Ledger } from '../../components/Ledger'
@@ -13,6 +13,8 @@ type Props = {
   saving: boolean
   onSave: (lines: ConfirmedLine[]) => void
   onDiscard: () => void
+  /** Goes up by one each time the back arrow above the panel is tapped: ask before dropping unsaved lines. */
+  discardAsked?: number
 }
 
 const blankLine = (n: number, date: string | null): DraftLine => ({
@@ -29,12 +31,17 @@ const blankLine = (n: number, date: string | null): DraftLine => ({
 })
 
 /** The trader checks every line the AI read before anything is saved (ADR 0003: numbers are confirmed, never assumed). */
-export function ReviewPanel({ reading, preview, saving, onSave, onDiscard }: Props) {
+export function ReviewPanel({ reading, preview, saving, onSave, onDiscard, discardAsked = 0 }: Props) {
   const [lines, setLines] = useState<DraftLine[]>(reading.drafts)
   const [editing, setEditing] = useState<{ line: DraftLine; isNew: boolean } | null>(null)
   const [added, setAdded] = useState(0)
   const [viewing, setViewing] = useState(false)
   const [confirmDiscard, setConfirmDiscard] = useState(false)
+  // Only a tap after this panel opened counts, not one left over from an earlier page.
+  const askedAtOpen = useRef(discardAsked)
+  useEffect(() => {
+    if (discardAsked !== askedAtOpen.current) setConfirmDiscard(true)
+  }, [discardAsked])
   const [scaled, setScaled] = useState(false)
 
   const totals = totalsOf(lines)

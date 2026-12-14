@@ -2,6 +2,14 @@
 
 Newest first. Each entry: date (Lagos time), what changed, why.
 
+## 2026-12-14, unwrap fits any desktop screen, and a back arrow in the notebook
+
+Mudi's laptop runs Windows at 150% scaling, so Chrome's page is about 1280 x 633. There the story card shrank with the window to about 327 x 545, shorter than any phone, and slide pictures ran into the words (the page stack, the podium, the spend bars) and the share card covered its buttons. Reproduced exactly with that size and pixel ratio.
+- On a desktop the story card is now always laid out at 400 x 720, where every slide fits, and the whole card is scaled to fit the window (`--story-scale`, set from UnwrapScreen on resize). A short window shrinks the card evenly; nothing inside is squeezed. The arrows follow the scaled card.
+- New browser test `overlap` measures every slide of the sample (Pidgin) and of a fresh notebook with big amounts (English): the picture must end above the words, nothing may leave the card, and the share card must sit above its buttons. The old layout fails it at 1280 x 633 (9 overlaps, matching the screenshots); the new one passes at 1024 x 600, 1024 x 768, 1280 x 633 @1.5, 1366 x 657, 1396 x 690 @1.375, 1440 x 900, 1536 x 759 @1.25, 1920 x 969 and 2560 x 1300.
+- Notebook: a back arrow goes one step back. "‹ All notebooks" on the notebook, "‹ Back to notebook" while checking a photo (drops the photo) or the lines (asks "Discard this page?" first, so unsaved lines are never lost by accident). This shows on phones too; the arrow row keeps the old height, so nothing else on the phone moves. New test `back` covers it on a phone and a laptop.
+- Desktop photo check now fits a 1280 x 800 screen without scrolling.
+
 ## 2026-12-14, desktop layouts, part 2 (unwrap and Ask)
 
 Same rules as part 1: desktop only, phones unchanged (screenshots of every screen at 360px, day and night, match the ones from before the desktop work; only clock times differ).

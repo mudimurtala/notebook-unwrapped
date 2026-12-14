@@ -361,6 +361,12 @@ body { margin: 0; background: var(--paper); color: var(--text); font-family: var
 .nu-langcard[aria-pressed="true"] { border-color: var(--cover); background: color-mix(in srgb, var(--cover) 12%, var(--paper-raised)); }
 .nu-langcard:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
+/* Back one step at the top of the notebook: an arrow with the name of where it goes. */
+.nu-backlink { appearance: none; display: inline-flex; align-items: center; gap: 6px; min-height: 50px; margin-left: -4px; padding: 0 8px 0 4px; border: 0; border-radius: var(--radius-pill); background: none; color: var(--ink); font: 600 15px/20px var(--font-sans); cursor: pointer; }
+.nu-backlink span { font: 400 28px/1 var(--font-sans); margin-top: -3px; }
+.nu-backlink:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.nu-backlink:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
 /* Ask: questions to tap. A full list on first visit; later a row that fades at the edge with a swipe hint. */
 .nu-suggest { display: grid; gap: var(--space-2); }
 .nu-suggest__item { appearance: none; display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 52px; padding: 0 var(--space-4); border: 0; border-left: 4px solid var(--margin); border-radius: 12px; background: var(--paper-raised); box-shadow: var(--shadow-page); color: var(--ink); font: 700 18px/22px var(--font-hand); text-align: left; cursor: pointer; }
