@@ -62,7 +62,7 @@ export default function AskScreen(props: Props) {
 
   const p = language === 'pidgin'
   return (
-    <main className="mx-auto min-h-dvh max-w-[var(--column-max)] bg-paper px-4 pb-40">
+    <main className="nu-ask mx-auto min-h-dvh max-w-[var(--column-max)] bg-paper px-4 pb-40">
       <header className="nu-topbar">
         <button type="button" className="nu-iconbtn" aria-label="Back" onClick={back}>‹</button>
         <div className="min-w-0 flex-1">
@@ -81,11 +81,12 @@ export default function AskScreen(props: Props) {
       </header>
 
       {turns.length === 0 && (
-        <section className="mt-6 grid gap-3" aria-labelledby="try-title">
+        <section className="nu-ask__intro mt-6 grid gap-3" aria-labelledby="try-title">
           <h2 id="try-title" className="title-2 m-0">{p ? 'Wetin you wan know?' : 'What do you want to know?'}</h2>
           <p className="small m-0 text-text-muted">
             {p ? 'Ask about your sales, wetin you spend, any item or any day. The answer na from your own lines.' : 'Ask about your sales, your spending, any item or any day. Answers come from your own lines.'}
           </p>
+          <p className="nu-desk nu-ask__start">{p ? 'Pick one question for left, or type your own for down.' : 'Pick a question on the left, or type your own below.'}</p>
         </section>
       )}
 
@@ -110,7 +111,25 @@ export default function AskScreen(props: Props) {
         </div>
       )}
 
-      <section className="mt-6 grid gap-5" aria-live="polite">
+      {/* Desktop only (hidden on phones): the questions stay in a sidebar for the whole conversation. */}
+      <aside className="nu-desk nu-ask__side" aria-label={p ? 'Questions you fit ask' : 'Questions to try'}>
+        <h2 className="nu-ask__sidetitle">{p ? 'Questions you fit ask' : 'Questions to try'}</h2>
+        <div className="nu-suggest">
+          {SUGGESTIONS[language].map((s) => (
+            <button key={s} type="button" className="nu-suggest__item" disabled={busy} onClick={() => void ask(s)}>
+              <span>{s}</span>
+              <span aria-hidden="true">›</span>
+            </button>
+          ))}
+        </div>
+        <p className="nu-ask__how">
+          {p
+            ? '🧮 Every answer na from the lines wey you check and save. We count the naira with SQL; AI no dey guess any number.'
+            : '🧮 Every answer comes from the lines you checked and saved. The naira is counted with SQL; AI never guesses a number.'}
+        </p>
+      </aside>
+
+      <section className="nu-ask__chat mt-6 grid gap-5" aria-live="polite">
         {turns.map((t) => (
           <article key={t.id} className="grid gap-2">
             <p className="nu-bubble">{t.question}</p>

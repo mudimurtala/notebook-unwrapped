@@ -32,6 +32,8 @@ export function WrappedNotebook({ shopName, year, onOpened, onTap }: Props) {
       <button type="button" className="nu-btn nu-btn--unwrap mt-8" onClick={open} disabled={opening}>
         {opening ? 'Unwrapping…' : 'Tap to unwrap'}
       </button>
+      {/* Desktop only (hidden on phones). */}
+      <p className="nu-desk nu-wrap__hint">Click the book or press Enter. Turn your sound on.</p>
     </div>
   )
 }

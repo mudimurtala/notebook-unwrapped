@@ -2,6 +2,13 @@
 
 Newest first. Each entry: date (Lagos time), what changed, why.
 
+## 2026-12-14, desktop layouts, part 2 (unwrap and Ask)
+
+Same rules as part 1: desktop only, phones unchanged (screenshots of every screen at 360px, day and night, match the ones from before the desktop work; only clock times differ).
+- Unwrap: the exercise book is bigger, with a line saying to click it or press Enter and turn the sound on. The story becomes a card a little wider than a phone story, centred on a green stage with faint notebook ruling, so every slide, game and the share card keep their phone design. Big round arrows sit outside the card ("Back one slide", "Forward one slide"; named so they never clash with the tap areas), and a hint under the card shows the arrow keys and Esc, in the story's language. The arrow keys already worked; on a desktop nobody knew.
+- Ask: a chat with a sidebar. The five questions stay in view on the left for the whole conversation (the swipe row is a phone pattern), with a note that every naira is counted with SQL and never guessed by AI. The conversation and the ask bar share the wide column, and on a first visit a dashed card points to the questions.
+- New browser test `desk2` checks these at 1024, 1280, 1440 and 1920 wide: the card is centred and fully on screen, arrows sit outside it and move the story, the scratch card plays with a mouse, the share picture never covers its buttons, the Ask sidebar stays in view while chatting, and the ask bar lines up with the chat.
+
 ## 2026-12-14, desktop layouts, part 1 (home and notebook)
 
 Judges will most likely open the app on a laptop, where every screen was a phone column in the middle of an empty desk. Phones stay exactly as they were: every desktop rule lives in `src/styles/desktop.css` inside a 1024px query, and anything added only for desktop has the `nu-desk` class, which is hidden below that width. Screenshots of every screen at 360px, in day and night, match the ones taken before the change pixel for pixel (only clock times differ).

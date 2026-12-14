@@ -95,4 +95,45 @@
   .nu-review__photo figcaption { text-align: center; font: 500 13px/18px var(--font-sans); color: var(--text-muted); }
   .nu-review:not(.nu-review--photo) { max-width: 640px; margin-inline: auto; }
   .nu-actionbar__inner { max-width: 1024px; grid-template-columns: minmax(0, 1fr) 380px; align-items: center; column-gap: var(--space-8); }
+
+  /* Unwrap: the story is a tall card on a green stage, a little wider than a phone story, with big arrows beside it. */
+  .nu-unwrap { --story-h: min(calc(100dvh - 88px), 880px); --story-w: calc(var(--story-h) * 0.6); background:
+      repeating-linear-gradient(to bottom, transparent 0 39px, rgba(255, 255, 255, 0.045) 39px 40px),
+      radial-gradient(90% 70% at 50% 40%, color-mix(in srgb, var(--cover) 80%, white) 0%, var(--cover) 55%, color-mix(in srgb, var(--cover) 70%, black) 100%); }
+  .nu-unwrap__close { top: var(--space-6); right: var(--space-6); }
+  .nu-unwrap__sample { top: var(--space-6); left: var(--space-6); }
+  .nu-book { width: 320px; }
+  .nu-book__field { font-size: 14px; line-height: 22px; }
+  .nu-book__field b { font-size: 21px; line-height: 26px; }
+  .nu-wrap .nu-btn--unwrap { min-height: 56px; padding-inline: var(--space-8); font-size: 18px; }
+  .nu-wrap__hint { display: block; margin: var(--space-4) 0 0; font: 500 14px/20px var(--font-sans); opacity: .75; }
+
+  .nu-story { inset: 0; margin: auto; width: var(--story-w); height: var(--story-h); max-width: none; transform: translateY(-14px); border-radius: 28px; padding: var(--space-4) var(--space-6) var(--space-6); box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.08); background: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--cover) 88%, white) 0%, var(--cover) 60%); }
+  .nu-story__taps { inset: 96px 0 0 0; }
+  .nu-story__card img { max-height: calc(var(--story-h) * 0.4); }
+  .nu-story__arrow { position: fixed; z-index: 41; top: 50%; display: grid; place-items: center; width: 60px; height: 60px; margin-top: -44px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.14); color: #fff; font: 400 40px/1 var(--font-sans); padding-bottom: 6px; cursor: pointer; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25); transition: background 120ms ease, transform 120ms ease; }
+  .nu-story__arrow:hover:not(:disabled) { background: rgba(255, 255, 255, 0.26); transform: scale(1.06); }
+  .nu-story__arrow:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+  .nu-story__arrow:disabled { opacity: .3; cursor: default; }
+  .nu-story__arrow--prev { left: calc(50% - var(--story-w) / 2 - 92px); }
+  .nu-story__arrow--next { right: calc(50% - var(--story-w) / 2 - 92px); }
+  .nu-story__keys { display: block; position: fixed; z-index: 41; left: 0; right: 0; bottom: 18px; margin: 0; text-align: center; color: #fff; font: 500 13px/20px var(--font-sans); opacity: .7; }
+  .nu-story__keys kbd { display: inline-block; min-width: 22px; padding: 0 6px; border-radius: 5px; border: 1px solid rgba(255, 255, 255, 0.45); border-bottom-width: 2px; font: 600 12px/18px var(--font-sans); }
+
+  /* Ask: a chat with a sidebar. The questions to try stay in view on the left for the whole conversation. */
+  .nu-ask { max-width: 1120px; padding-inline: var(--space-12); box-sizing: border-box; display: grid; grid-template-columns: 300px minmax(0, 1fr); column-gap: 48px; grid-template-rows: auto auto 1fr; grid-template-areas: "top top" "side intro" "side chat"; align-items: start; }
+  .nu-ask > .nu-topbar { grid-area: top; margin: 0 calc(-1 * var(--space-12)); padding-inline: var(--space-12); }
+  .nu-ask > .nu-suggest, .nu-ask > .nu-chips-wrap { display: none; }
+  .nu-ask__intro { grid-area: intro; margin-top: var(--space-8); }
+  .nu-ask__intro .title-2 { font-size: 30px; line-height: 38px; }
+  .nu-ask__chat { grid-area: chat; }
+  .nu-ask__start { display: block; margin: var(--space-4) 0 0; padding: var(--space-6); border: 2px dashed color-mix(in srgb, var(--ink) 30%, transparent); border-radius: var(--radius-md); font: 700 22px/30px var(--font-hand); color: var(--ink); text-align: center; }
+  .nu-ask__side { grid-area: side; display: grid; gap: var(--space-3); align-content: start; position: sticky; top: 88px; margin-top: var(--space-8); }
+  .nu-ask__sidetitle { margin: 0; font: 600 14px/20px var(--font-sans); color: var(--text-muted); }
+  .nu-ask__side .nu-suggest__item { min-height: 48px; font-size: 17px; transition: transform 120ms ease; }
+  .nu-ask__side .nu-suggest__item:hover:not(:disabled) { transform: translateX(3px); }
+  .nu-ask__how { margin: var(--space-2) 0 0; padding: var(--space-3) var(--space-4); border-radius: var(--radius-md); border: 1.5px dashed var(--line); font: 400 13px/20px var(--font-sans); color: var(--text-muted); }
+  .nu-ask .nu-bubble { font-size: 16px; }
+  .nu-askbar__inner { max-width: 1024px; padding-left: 348px; box-sizing: border-box; }
+  .nu-askbar__inner > .nu-field__input, .nu-askbar__inner > .nu-btn { max-width: none; }
 }

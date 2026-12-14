@@ -77,6 +77,7 @@ export function StoryViewer({ facts, story, language, switching, sound, onLangua
   const auto = !reduced && !last && !paused && !waiting
 
   return (
+    <>
     <div className="nu-story" role="dialog" aria-modal="true" aria-label={`${facts.shopName}, notebook unwrapped`}>
       <div className="nu-story__progress" aria-hidden="true">
         {slides.map((s, i) => (
@@ -195,5 +196,12 @@ export function StoryViewer({ facts, story, language, switching, sound, onLangua
       </div>
       {paused && <p className="nu-story__paused" aria-live="polite">Paused</p>}
     </div>
+    {/* Desktop only (hidden on phones): the story is a card on a stage, with big arrows beside it and a keys hint. */}
+    <button type="button" className="nu-desk nu-story__arrow nu-story__arrow--prev" aria-label="Back one slide" disabled={index === 0} onClick={back}>‹</button>
+    {!last && <button type="button" className="nu-desk nu-story__arrow nu-story__arrow--next" aria-label="Forward one slide" onClick={next}>›</button>}
+    <p className="nu-desk nu-story__keys" aria-hidden="true">
+      <kbd>←</kbd> <kbd>→</kbd> {language === 'pidgin' ? 'to waka between slides' : 'to move between slides'}, <kbd>Esc</kbd> {language === 'pidgin' ? 'to comot' : 'to close'}
+    </p>
+    </>
   )
 }
