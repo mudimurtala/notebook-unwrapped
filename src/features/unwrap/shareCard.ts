@@ -1,5 +1,6 @@
 import type { Facts } from '../../core/unwrap/facts'
 import { formatNaira } from '../../core/money'
+import { itemIcon } from '../../core/unwrap/icons'
 import type { Story } from '../../core/unwrap/story'
 
 // The share card for WhatsApp Status, drawn on a canvas so it needs no library and works offline.
@@ -88,8 +89,8 @@ export async function drawShareCard(facts: Facts, story: Story): Promise<HTMLCan
 
   if (facts.salesKobo > 0) block(p ? 'Wetin I sell' : 'Total sales', formatNaira(facts.salesKobo), 150)
   else block(p ? 'Wetin I spend for shop' : 'Spent on the shop', formatNaira(facts.expensesKobo), 150)
-  if (facts.topSales[0]) block(p ? 'Wetin carry my shop' : 'My top seller', facts.topSales[0].item, 96)
-  else if (facts.topExpenses[0]) block(p ? 'Wetin chop money pass' : 'Biggest expense', facts.topExpenses[0].item, 96)
+  if (facts.topSales[0]) block(p ? 'Wetin carry my shop' : 'My top seller', `${itemIcon(facts.topSales[0].item)} ${facts.topSales[0].item}`, 96)
+  else if (facts.topExpenses[0]) block(p ? 'Wetin chop money pass' : 'Biggest expense', `${itemIcon(facts.topExpenses[0].item, 'expense')} ${facts.topExpenses[0].item}`, 96)
   block(p ? 'Lines for my notebook' : 'Lines in my notebook', facts.lines.toLocaleString('en-NG'), 96)
 
   // Personality stamp

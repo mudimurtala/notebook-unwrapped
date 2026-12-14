@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Facts } from '../../core/unwrap/facts'
 import type { Language, Story } from '../../core/unwrap/story'
 import { api, type UnwrapView } from '../../lib/api'
 import { navigate } from '../../lib/router'
 import { ownerKeyFor, savedNotebooks } from '../../lib/store'
+import { StorySound } from './sound'
 import { StoryViewer } from './StoryViewer'
 import { WrappedNotebook } from './WrappedNotebook'
 
@@ -25,6 +26,11 @@ export default function UnwrapScreen(props: Props) {
   const [error, setError] = useState<{ text: string; empty?: boolean } | null>(null)
   const [opened, setOpened] = useState(false)
   const [switching, setSwitching] = useState(false)
+  const sound = useRef<StorySound | null>(null)
+  if (!sound.current) sound.current = new StorySound()
+
+  // Sound stops when the unwrap closes.
+  useEffect(() => () => sound.current?.stop(), [])
 
   /** Without a language the server uses the one chosen when the notebook was made. */
   async function load(lang?: Language) {
@@ -95,7 +101,7 @@ export default function UnwrapScreen(props: Props) {
         <>
           <button type="button" className="nu-iconbtn nu-iconbtn--on-cover nu-unwrap__close" aria-label="Close" onClick={back}>×</button>
           {isSample && <p className="nu-unwrap__sample">Sample notebook</p>}
-          <WrappedNotebook shopName={shopName} year={year} onOpened={() => setOpened(true)} />
+          <WrappedNotebook shopName={shopName} year={year} onOpened={() => setOpened(true)} onTap={() => sound.current?.start()} />
         </>
       )}
 
@@ -111,6 +117,7 @@ export default function UnwrapScreen(props: Props) {
           story={current.story}
           language={language}
           switching={switching}
+          sound={sound.current}
           onLanguage={(l) => void changeLanguage(l)}
           onClose={back}
           closeLabel={isSample ? 'Close sample' : 'Back to notebook'}

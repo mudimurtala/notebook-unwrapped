@@ -1,15 +1,16 @@
 import { useState } from 'react'
 
-type Props = { shopName: string; year: string; onOpened: () => void }
+type Props = { shopName: string; year: string; onOpened: () => void; onTap?: () => void }
 
 /** The one big moment: an exercise book tied with a gold ribbon. Tap it and the ribbon slides off and the cover opens. */
-export function WrappedNotebook({ shopName, year, onOpened }: Props) {
+export function WrappedNotebook({ shopName, year, onOpened, onTap }: Props) {
   const [opening, setOpening] = useState(false)
   const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
   function open() {
     if (opening) return
     setOpening(true)
+    onTap?.()
     window.setTimeout(onOpened, reduced ? 50 : 1500)
   }
 

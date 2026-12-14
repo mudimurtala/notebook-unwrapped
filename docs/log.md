@@ -2,6 +2,13 @@
 
 Newest first. Each entry: date (Lagos time), what changed, why.
 
+## 2026-12-14, item pictures and sound
+
+Mudi asked for more of the feel of YouTube Recap and Spotify Wrapped: pictures of the items, and gentle sound.
+- Item pictures: `src/core/unwrap/icons.ts` maps item names to emoji (no download, no AI, offline) with about 70 rules for Nigerian market goods, gadgets, auto parts and shop costs, and a basket or money-with-wings fallback. Tests cover every item on the real test pages and words hiding inside longer ones ("Ipata" is not pepper, "Speaker" is not Peak milk, "Jerican for oil" is a jerrican). Pictures sit on the quiz options, the podium, the tally, the price tag, the expense bars and the share card, and float as stickers in the corners of the simpler slides.
+- Sound: `src/features/unwrap/sound.ts` makes everything with the Web Audio API, no files. A quiet highlife-style loop at 100 bpm (bass on one and the "and" of two, a kalimba-like line, a shaker) moves through I, vi, IV, V as the slides change; a whoosh and chord when the ribbon comes off, scratch ticks, a rising arpeggio on the reveal, a happy or soft answer for the quiz. Starts on the unwrap tap (phones need a tap first), pauses when the tab is hidden, stops when the unwrap closes, mute remembered on the phone. Rendered offline for 30 s and measured: peak 0.45, no clipping, steady level.
+- Bug caught by the browser test: the new sound button made the story's grid column wider than the screen, and focusing a button scrolled the whole story sideways. The column is now pinned to the screen width and the story clips overflow; the test tries to scroll it sideways on every slide.
+
 ## 2026-12-14, unwrap made playful; credits checked
 
 Mudi found the unwrap good but plain next to Spotify Wrapped and YouTube Recap, with the top half of every slide empty, and the slides turned light green in his phone's dark mode. Research (Spotify Wrapped 2026, YouTube Recap, Deezer, Amazon Music, Apple Replay): every card is a picture, and the best moments are games (YouTube's scratch-off trivia, Spotify's trading cards and receipts). He chose three of four ideas:

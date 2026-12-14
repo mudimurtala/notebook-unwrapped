@@ -2,13 +2,15 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Facts } from '../../core/unwrap/facts'
 import type { Language, Story } from '../../core/unwrap/story'
 import { drawShareCard, shareCard } from './shareCard'
-import { isInteractive, SlideVisual } from './visuals'
+import type { StorySound } from './sound'
+import { FloatingItems, iconsFor, isInteractive, SlideVisual } from './visuals'
 
 type Props = {
   facts: Facts
   story: Story
   language: Language
   switching: boolean
+  sound: StorySound
   onLanguage: (language: Language) => void
   onClose: () => void
   closeLabel: string
@@ -19,12 +21,18 @@ type Props = {
 const SLIDE_MS = 6500
 
 /** Story slides like a status: tap right for next, left for back, hold to pause. The last slide is the share card. */
-export function StoryViewer({ facts, story, language, switching, onLanguage, onClose, closeLabel, onFinish, finishLabel }: Props) {
+export function StoryViewer({ facts, story, language, switching, sound, onLanguage, onClose, closeLabel, onFinish, finishLabel }: Props) {
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
   const [card, setCard] = useState<{ url: string; canvas: HTMLCanvasElement } | null>(null)
   const [shareNote, setShareNote] = useState<string | null>(null)
   const [played, setPlayed] = useState<Set<string>>(new Set())
+  const [muted, setMuted] = useState(sound.muted)
+
+  // The music moves to a new chord with every slide.
+  useEffect(() => {
+    if (index > 0) sound.slide(index)
+  }, [index, sound])
   const held = useRef(false)
   const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   const slides = story.slides
@@ -88,6 +96,18 @@ export function StoryViewer({ facts, story, language, switching, onLanguage, onC
           <button type="button" aria-pressed={language === 'pidgin'} disabled={switching} onClick={() => onLanguage('pidgin')}>Pidgin</button>
           <button type="button" aria-pressed={language === 'english'} disabled={switching} onClick={() => onLanguage('english')}>English</button>
         </div>
+        <button
+          type="button"
+          className="nu-iconbtn nu-iconbtn--on-cover nu-iconbtn--sound"
+          aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
+          aria-pressed={!muted}
+          onClick={() => {
+            sound.setMuted(!muted)
+            setMuted(!muted)
+          }}
+        >
+          {muted ? '🔇' : '🔊'}
+        </button>
         <button type="button" className="nu-iconbtn nu-iconbtn--on-cover" aria-label={closeLabel} onClick={onClose}>×</button>
       </div>
 
@@ -118,6 +138,7 @@ export function StoryViewer({ facts, story, language, switching, onLanguage, onC
         {slide.id === 'personality' ? (
           <>
             <div className="nu-story__visual">
+              <FloatingItems icons={iconsFor('personality', facts)} />
               <SlideVisual id="personality" facts={facts} lang={language} onDone={() => undefined} />
               <div className="nu-stamp">{story.personality.name}</div>
             </div>
@@ -147,7 +168,8 @@ export function StoryViewer({ facts, story, language, switching, onLanguage, onC
         ) : (
           <>
             <div className={`nu-story__visual${isInteractive(slide.id, facts) ? ' nu-story__visual--play' : ''}`}>
-              <SlideVisual id={slide.id} facts={facts} lang={language} onDone={() => markPlayed(slide.id)} />
+              <FloatingItems icons={iconsFor(slide.id, facts)} />
+              <SlideVisual id={slide.id} facts={facts} lang={language} sound={sound} onDone={() => markPlayed(slide.id)} />
             </div>
             {!waiting && (
               <div className="nu-story__text">

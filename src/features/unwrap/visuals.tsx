@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { formatNaira } from '../../core/money'
 import type { Facts } from '../../core/unwrap/facts'
+import { itemIcon } from '../../core/unwrap/icons'
 import { formatDay, type Language, type SlideId } from '../../core/unwrap/story'
+import type { StorySound } from './sound'
 
 // The picture on each story slide, drawn from the trader's own numbers (never from the model).
 // Big recaps make every card a picture and turn the best moments into games; these do the same with
@@ -28,7 +30,7 @@ export function CountUp({ kobo, run }: { kobo: number; run: boolean }) {
 }
 
 /** A recharge card: scratch the silver panel with a finger to see the total. */
-export function ScratchCard({ kobo, lang, onDone }: { kobo: number; lang: Language; onDone: () => void }) {
+export function ScratchCard({ kobo, lang, onDone, sound }: { kobo: number; lang: Language; onDone: () => void; sound?: StorySound }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const [revealed, setRevealed] = useState(false)
   const drawing = useRef(false)
@@ -68,6 +70,7 @@ export function ScratchCard({ kobo, lang, onDone }: { kobo: number; lang: Langua
   function reveal() {
     if (revealed) return
     setRevealed(true)
+    sound?.reveal()
     onDone()
   }
 
@@ -77,6 +80,7 @@ export function ScratchCard({ kobo, lang, onDone }: { kobo: number; lang: Langua
     const ctx = c?.getContext('2d')
     if (!c || !ctx) return
     const r = c.getBoundingClientRect()
+    sound?.scratch()
     ctx.globalCompositeOperation = 'destination-out'
     ctx.beginPath()
     ctx.arc(e.clientX - r.left, e.clientY - r.top, 22, 0, Math.PI * 2)
@@ -125,7 +129,7 @@ export function ScratchCard({ kobo, lang, onDone }: { kobo: number; lang: Langua
 }
 
 /** Guess the top seller, then see the podium. Like the trivia in YouTube Recap. */
-export function TopSellerQuiz({ facts, lang, onDone }: { facts: Facts; lang: Language; onDone: () => void }) {
+export function TopSellerQuiz({ facts, lang, onDone, sound }: { facts: Facts; lang: Language; onDone: () => void; sound?: StorySound }) {
   const top = facts.topSales.slice(0, 3)
   const quiz = top.length >= 3
   const options = useMemo(() => [...top].sort((a, b) => a.item.localeCompare(b.item)), [top])
@@ -149,9 +153,11 @@ export function TopSellerQuiz({ facts, lang, onDone }: { facts: Facts; lang: Lan
             className="nu-quiz__option"
             onClick={() => {
               setPick(o.item)
+              sound?.answer(o.item === top[0]?.item)
               onDone()
             }}
           >
+            <span className="nu-quiz__icon" aria-hidden="true">{itemIcon(o.item)}</span>
             {o.item}
           </button>
         ))}
@@ -169,6 +175,7 @@ export function TopSellerQuiz({ facts, lang, onDone }: { facts: Facts; lang: Lan
           const rank = top.indexOf(t) + 1
           return (
             <div key={t.item} className={`nu-podium__col nu-podium__col--${rank}`}>
+              <span className="nu-podium__icon" aria-hidden="true">{itemIcon(t.item)}</span>
               <span className="nu-podium__item">{t.item}</span>
               <span className="nu-podium__amt">{formatNaira(t.amountKobo)}</span>
               <span className="nu-podium__bar" style={{ '--h': `${Math.max(28, (t.amountKobo / max) * 100)}%` } as CSSProperties}>
@@ -183,10 +190,12 @@ export function TopSellerQuiz({ facts, lang, onDone }: { facts: Facts; lang: Lan
 }
 
 /** Tally marks, the way traders count in the margin: four strokes and one across. */
-function Tally({ times }: { times: number }) {
+function Tally({ times, item }: { times: number; item: string }) {
   const shown = Math.min(times, 40)
   const groups = Array.from({ length: Math.ceil(shown / 5) }, (_, g) => Math.min(5, shown - g * 5))
   return (
+    <div className="nu-tally-wrap">
+    <span className="nu-tally__icon" aria-hidden="true">{itemIcon(item)}</span>
     <div className="nu-tally" aria-label={`${times} times`} style={{ '--tally': shown <= 10 ? '104px' : shown <= 20 ? '72px' : '56px' } as CSSProperties}>
       {groups.map((n, g) => (
         <svg key={g} viewBox="0 0 64 64" className="nu-tally__group" style={{ animationDelay: `${g * 140}ms` }} aria-hidden="true">
@@ -198,6 +207,7 @@ function Tally({ times }: { times: number }) {
       ))}
       {times > shown && <span className="nu-tally__more">+{times - shown}</span>}
     </div>
+    </div>
   )
 }
 
@@ -208,6 +218,7 @@ function PriceTag({ item, kobo }: { item: string; kobo: number }) {
       <span className="nu-tag__string" aria-hidden="true" />
       <div className="nu-tag__body">
         <span className="nu-tag__hole" aria-hidden="true" />
+        <span className="nu-tag__icon" aria-hidden="true">{itemIcon(item)}</span>
         <span className="nu-tag__item">{item}</span>
         <span className="nu-tag__price">{formatNaira(kobo)}</span>
       </div>
@@ -236,7 +247,7 @@ function SpendBars({ items, total }: { items: Facts['topExpenses']; total: numbe
     <div className="nu-spend" aria-hidden="true">
       {items.map((e, i) => (
         <div key={e.item} className="nu-spend__row" style={{ animationDelay: `${i * 120}ms` }}>
-          <span className="nu-spend__label">{e.item}</span>
+          <span className="nu-spend__label"><span aria-hidden="true">{itemIcon(e.item, 'expense')} </span>{e.item}</span>
           <span className="nu-spend__track">
             <span className="nu-spend__fill" style={{ width: `${Math.max(4, (e.amountKobo / Math.max(total, 1)) * 100)}%` }} />
           </span>
@@ -283,16 +294,16 @@ function PageStack({ pages, lines }: { pages: number; lines: number }) {
 /** Whether a slide waits for the trader before it moves on by itself. */
 export const isInteractive = (id: SlideId, facts: Facts) => id === 'sales_total' || (id === 'top_item' && facts.topSales.length >= 3)
 
-export function SlideVisual({ id, facts, lang, onDone }: { id: SlideId; facts: Facts; lang: Language; onDone: () => void }) {
+export function SlideVisual({ id, facts, lang, onDone, sound }: { id: SlideId; facts: Facts; lang: Language; onDone: () => void; sound?: StorySound }) {
   switch (id) {
     case 'opening':
       return <PageStack pages={facts.pages} lines={facts.lines} />
     case 'sales_total':
-      return <ScratchCard kobo={facts.salesKobo} lang={lang} onDone={onDone} />
+      return <ScratchCard kobo={facts.salesKobo} lang={lang} onDone={onDone} sound={sound} />
     case 'top_item':
-      return <TopSellerQuiz facts={facts} lang={lang} onDone={onDone} />
+      return <TopSellerQuiz facts={facts} lang={lang} onDone={onDone} sound={sound} />
     case 'most_often':
-      return facts.mostOften ? <Tally times={facts.mostOften.times} /> : null
+      return facts.mostOften ? <Tally times={facts.mostOften.times} item={facts.mostOften.item} /> : null
     case 'biggest_sale':
       return facts.biggestSale ? <PriceTag item={facts.biggestSale.item} kobo={facts.biggestSale.amountKobo} /> : null
     case 'busiest_day':
@@ -306,4 +317,52 @@ export function SlideVisual({ id, facts, lang, onDone }: { id: SlideId; facts: F
     case 'closing':
       return null
   }
+}
+
+// Corners and the top edge only, so a sticker never sits on the slide's picture or text.
+const SLOTS: Array<[number, number]> = [[3, 3], [82, 2], [4, 84], [84, 82], [44, -2]]
+
+/** The pictures a slide floats around its edges, from the items it is about. */
+export function iconsFor(id: SlideId, f: Facts): string[] {
+  const sales = f.topSales.map((t) => itemIcon(t.item))
+  const spent = f.topExpenses.map((t) => itemIcon(t.item, 'expense'))
+  const pick = (() => {
+    switch (id) {
+      case 'most_often':
+        return f.mostOften ? Array(4).fill(itemIcon(f.mostOften.item)) : sales
+      case 'biggest_sale':
+        return f.biggestSale ? [itemIcon(f.biggestSale.item), '✨', itemIcon(f.biggestSale.item), '💰'] : sales
+      case 'sales_total':
+        return [...sales.slice(0, 2), '💰', '🪙']
+      case 'personality':
+        return [...sales.slice(0, 2), '⭐', '✨']
+      case 'opening':
+        return [...sales.slice(0, 3), ...spent.slice(0, 1)]
+      default:
+        // Podium, bars and charts already carry their own pictures; more would crowd them.
+        return []
+    }
+  })()
+  return pick.slice(0, SLOTS.length)
+}
+
+/** Item pictures drifting around the edges of a slide, behind the main picture. */
+export function FloatingItems({ icons }: { icons: string[] }) {
+  if (icons.length === 0) return null
+  return (
+    <div className="nu-float" aria-hidden="true">
+      {icons.map((icon, i) => {
+        const [x, y] = SLOTS[i % SLOTS.length]
+        return (
+          <span
+            key={i}
+            className="nu-float__item"
+            style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${i * -1.3}s`, '--r': `${(i % 2 ? 1 : -1) * (8 + i * 3)}deg` } as CSSProperties}
+          >
+            {icon}
+          </span>
+        )
+      })}
+    </div>
+  )
 }
