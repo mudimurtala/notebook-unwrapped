@@ -2,6 +2,14 @@
 
 Newest first. Each entry: date (Lagos time), what changed, why.
 
+## 2026-12-14, add-a-page feels quick on a new phone
+
+Mudi noticed the add-page options felt slow the first time in a fresh browser.
+- The four options run none of our code when tapped: three open the phone's own camera or file picker, and the fourth asks for the microphone. A first-time pause there is the phone (camera app starting, permission prompt), and it goes away after the first use.
+- What we did own: after a photo or voice note was picked, we shrank it (photo to 1600 px, audio to 16 kHz) with the sheet still open and nothing changing on screen, about 0.85 s for a 12 MP photo or a 60 s WhatsApp note in a test browser, longer on a budget phone. Now the sheet closes at once and the screen says "Getting your photo ready…" or "Getting your voice note ready…" (shown within 0.1 s).
+- Record voice note says "Opening the microphone…" and ignores a second tap while the phone asks for permission.
+- If a file can't be opened, the trader is back on the notebook with the error, not stuck on the message.
+
 ## 2026-12-14, polish before release
 
 Mudi spotted text meant for builders, not traders, and a slow first open.

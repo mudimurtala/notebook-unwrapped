@@ -78,22 +78,34 @@ export default function NotebookScreen({ slug, pageId }: { slug: string; pageId?
     setStage({ kind: 'view' })
   }
 
+  /** Close the sheet and say what is happening before the phone does the slow work. */
+  async function preparing(message: string) {
+    setSheet(null)
+    setToast(null)
+    setStage({ kind: 'reading', message })
+    await nextPaint()
+  }
+
   async function onPhoto(file: File | undefined) {
     if (!file) return
+    await preparing('Getting your photo ready…')
     try {
       const small = await compressImage(file)
       showPreview({ kind: 'photo', file: small, url: URL.createObjectURL(small) })
     } catch {
+      setStage({ kind: 'view' })
       setToast({ text: "This photo couldn't be prepared. Try another one.", error: true })
     }
   }
 
   async function onAudio(blob: Blob | undefined) {
     if (!blob) return
+    await preparing('Getting your voice note ready…')
     try {
       const wav = await toWav16k(blob)
       showPreview({ kind: 'voice', file: wav, url: URL.createObjectURL(wav) })
     } catch {
+      setStage({ kind: 'view' })
       setToast({ text: "This voice note couldn't be opened. Try recording again.", error: true })
     }
   }
@@ -288,8 +300,8 @@ export default function NotebookScreen({ slug, pageId }: { slug: string; pageId?
               Choose a photo
               <input type="file" accept="image/*" className="sr-only" onChange={(e) => void onPhoto(e.target.files?.[0])} />
             </label>
-            <button type="button" className="nu-btn nu-btn--secondary nu-btn--block" onClick={() => void recorder.toggle()}>
-              {recorder.recording ? 'Stop recording' : 'Record voice note'}
+            <button type="button" className="nu-btn nu-btn--secondary nu-btn--block" disabled={recorder.starting} onClick={() => void recorder.toggle()}>
+              {recorder.starting ? 'Opening the microphone…' : recorder.recording ? 'Stop recording' : 'Record voice note'}
             </button>
             <label className="nu-btn nu-btn--quiet nu-btn--block">
               Upload a WhatsApp voice note
@@ -354,4 +366,9 @@ function Stat({ label, value }: { label: string; value: string }) {
       <div className="nu-ink" style={{ fontSize: 26, lineHeight: '32px', fontWeight: 700 }}>{value}</div>
     </div>
   )
+}
+
+/** Wait until the browser has painted, so a status message shows before heavy work starts. */
+function nextPaint(): Promise<void> {
+  return new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)))
 }
